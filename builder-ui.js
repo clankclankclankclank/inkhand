@@ -20,7 +20,7 @@ function html() {
         <select id="fbPages"><option value="1">First page</option><option value="2" selected>First 2 pages</option><option value="3">First 3</option><option value="5">First 5</option><option value="10">First 10</option></select></label></div>
     <div class="fb-row"><input type="text" id="fbName" placeholder="Font name" value="My handwriting"><button class="btn primary" id="fbBuild">Build font automatically</button></div>
     <div class="hint">First use downloads a ~60&nbsp;MB handwriting reader to your browser (cached afterwards). Your pages are never uploaded. Reading takes about a minute per page.</div>
-    <div class="fb-log" id="fbLog"></div>
+    <div class="fb-log" id="fbLog"></div><button type="button" class="mini" id="fbClear">Clear sample and extracted preview</button><p class="hint">Only use handwriting you own or have permission to use. Do not upload signatures or sensitive documents. Clearing a sample does not remove already saved fonts.</p>
     <div id="fbResult" hidden>
       <div class="fb-stats" id="fbStats"></div>
       <canvas id="fbPrev"></canvas>
@@ -78,7 +78,7 @@ function drawPreview() {
 
 async function runBuild(manual) {
   const text = manual ? $('#fbText').value.trim() : '', name = ($('#fbName').value.trim() || 'My handwriting').slice(0, 40);
-  if (!files.length) { log('Choose a PDF or photos of your handwriting first.'); return; }
+  if (!files.length) { log('Choose a PDF or photos of your own handwriting first.'); return; }
   if (manual && !text) { log('Type or paste the text first.'); return; }
   $('#fbBuild').disabled = true; $('#fbManual').disabled = true; $('#fbResult').hidden = true;
   try {
@@ -94,6 +94,7 @@ async function runBuild(manual) {
 function open() {
   if (!el) {
     el = document.createElement('div'); el.className = 'fb-modal'; el.innerHTML = html(); document.body.appendChild(el);
+    $('#fbClear').onclick=()=>{if($('#fbBuild').disabled){log('Wait for the current build to finish before clearing.');return}files=[];built=null;$('#fbFiles').value='';$('#fbText').value='';$('#fbResult').hidden=true;for(const id of ['fbPrev','fbSheet']){const c=$('#'+id);c.width=1;c.height=1;}log('Sample and unsaved glyph preview cleared.');};
     $('[data-x]').onclick = () => (el.hidden = true);
     el.addEventListener('mousedown', (e) => { if (e.target === el) el.hidden = true; });
     $('[data-sugg]').onclick = (e) => { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(SUGGESTED).catch(() => {}); log('Suggested text copied. Write it on paper, upload the scan — no need to paste anything back.'); };

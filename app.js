@@ -148,6 +148,9 @@ const CONTROLS = [
 ];
 
 const PRESETS = {
+  'Personal letter': {font:'Cedarville Cursive',size:44,paper:'plain',marginLine:false,holes:false,pageNo:'none',pen:'fountain',mistakes:0,inserts:0,folds:0,wrinkles:0,stains:0,mode:'scan'},
+  'Journal': {font:'Caveat',size:40,paper:'dot',marginLine:false,holes:false,pen:'gel',mistakes:0,inserts:0,mode:'scan'},
+  'Invitation': {font:'Homemade Apple',size:48,paper:'plain',marginLine:false,holes:false,pageNo:'none',pen:'gel',mistakes:0,inserts:0,folds:0,wrinkles:0,mode:'scan'},
   'Neat': { font: 'Cedarville Cursive', size: 44, wobble: .6, rot: .7, sizeJ: 2, wordJ: .1, drift: 1, tilt: .05, pressure: .12, mistakes: 0, pen: 'gel', slant: 4 },
   'Everyday': { font: 'Caveat', size: 42, wobble: 1.3, rot: 1.6, sizeJ: 5, wordJ: .3, drift: 2, tilt: .18, pressure: .25, mistakes: 2, pen: 'ballpoint', slant: 3 },
   'Rushed': { font: 'Reenie Beanie', size: 44, wobble: 2.6, rot: 3.2, sizeJ: 11, wordJ: .6, drift: 5, tilt: .4, pressure: .45, mistakes: 6, pen: 'ballpoint', slant: 9, wordGap: .8 },
@@ -768,12 +771,12 @@ async function exportPng(i) {
   statusEl.textContent = 'Rendering PNG…';
   await ensureFont(); LAYOUT = layout();
   const cv = await renderOne(i, +S.quality);
-  dl(await toBlob(cv, 'image/png'), `assignment-page-${i + 1}.png`);
+  dl(await toBlob(cv, 'image/png'), `inkhand-page-${i + 1}.png`);
   statusEl.textContent = 'Saved.';
 }
 async function exportAllPng() {
   await ensureFont(); LAYOUT = layout();
-  for (let i = 0; i < Math.min(LAYOUT.pages.length, 40); i++) { statusEl.textContent = `Rendering PNG ${i + 1}…`; await new Promise((r) => setTimeout(r, 30)); dl(await toBlob(await renderOne(i, +S.quality), 'image/png'), `assignment-page-${i + 1}.png`); }
+  for (let i = 0; i < Math.min(LAYOUT.pages.length, 40); i++) { statusEl.textContent = `Rendering PNG ${i + 1}…`; await new Promise((r) => setTimeout(r, 30)); dl(await toBlob(await renderOne(i, +S.quality), 'image/png'), `inkhand-page-${i + 1}.png`); }
   statusEl.textContent = 'Saved.';
 }
 async function exportPdf() {
@@ -786,7 +789,7 @@ async function exportPdf() {
     const b = await toBlob(cv, 'image/jpeg', .92);
     pgs.push({ data: new Uint8Array(await b.arrayBuffer()), w: cv.width, h: cv.height });
   }
-  dl(window.buildPDF(pgs), 'assignment.pdf');
+  dl(window.buildPDF(pgs), 'inkhand-generated.pdf');
   statusEl.textContent = 'PDF saved.';
 }
 
