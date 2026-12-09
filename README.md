@@ -8,18 +8,9 @@
 
 18 handwriting fonts · 5 pen types · 7 paper styles · scan & phone-photo looks · build a font from your own handwriting · PNG / PDF export
 
-[![Live demo](https://img.shields.io/badge/▶_Live_demo-open_app-6d5dfc?style=for-the-badge)](https://clankclankclankclank.github.io/inkhand/)
-[![GitHub Pages](https://img.shields.io/badge/Hosted_on-GitHub_Pages-222?style=for-the-badge&logo=github)](https://clankclankclankclank.github.io/inkhand/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22c1c3?style=for-the-badge)](LICENSE)
+<a href="https://clankclankclankclank.github.io/inkhand/"><img src="docs/badges/live-demo.svg" alt="Live demo"></a> <a href="https://clankclankclankclank.github.io/inkhand/"><img src="docs/badges/pages.svg" alt="GitHub Pages"></a> <a href="LICENSE"><img src="docs/badges/license.svg" alt="MIT license"></a>
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Canvas API](https://img.shields.io/badge/Canvas_2D-ff6f61?style=flat-square)
-![Transformers.js](https://img.shields.io/badge/Transformers.js-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
-![PDF.js](https://img.shields.io/badge/PDF.js-b30b00?style=flat-square&logo=mozilla&logoColor=white)
-![IndexedDB](https://img.shields.io/badge/IndexedDB-local--first-5b4cf0?style=flat-square)
-![No build](https://img.shields.io/badge/build_step-none-2ea44f?style=flat-square)
+<img src="docs/badges/html.svg" alt="html"> <img src="docs/badges/css.svg" alt="css"> <img src="docs/badges/js.svg" alt="js"> <img src="docs/badges/canvas.svg" alt="canvas"> <img src="docs/badges/transformers.svg" alt="transformers"> <img src="docs/badges/pdfjs.svg" alt="pdfjs"> <img src="docs/badges/indexeddb.svg" alt="indexeddb"> <img src="docs/badges/nobuild.svg" alt="nobuild">
 
 <a href="https://clankclankclankclank.github.io/inkhand/"><img src="https://skillicons.dev/icons?i=html,css,js,github,githubactions&theme=dark" alt="Tech stack"></a>
 
