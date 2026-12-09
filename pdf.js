@@ -26,11 +26,13 @@ window.buildPDF = function (pages) {
     push(p.data);
     push('\nendstream\nendobj\n');
   });
-  const count = 3 + pages.length * 3;
+  const info = 3 + pages.length * 3;
+  obj(info, '<< /Creator (Inkhand) /Producer (Inkhand local document generator) /Subject (Computer-generated handwriting design) >>');
+  const count = info + 1;
   const xref = pos;
   let x = `xref\n0 ${count}\n0000000000 65535 f \n`;
   for (let n = 1; n < count; n++) x += String(offsets[n]).padStart(10, '0') + ' 00000 n \n';
   push(x);
-  push(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  push(`trailer\n<< /Size ${count} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(chunks, { type: 'application/pdf' });
 };
