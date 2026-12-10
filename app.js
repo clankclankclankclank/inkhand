@@ -63,11 +63,11 @@ In conclusion, photosynthesis is essential to maintaining the balance of gases i
 };
 
 const CONTROLS = [
-  { g: 'Text', open: true, items: [
+  { tab: 'text', g: 'Text', open: true, items: [
     { id: 'text', type: 'textarea' },
-    { type: 'hint', html: 'Tip: <b># Heading</b> is centred &amp; underlined, <b>- item</b> makes bullets, blank lines keep paragraph gaps. Add a custom font below to use your own real handwriting.' },
+    { type: 'hint', html: 'Tip: <b># Heading</b> is centred &amp; underlined, <b>- item</b> makes bullets, blank lines keep paragraph gaps. Your own handwriting can be added under <b>Writing</b>.' },
   ]},
-  { g: 'Handwriting', open: true, items: [
+  { tab: 'writing', g: 'Handwriting', open: true, items: [
     { id: 'font', type: 'font', label: 'Handwriting style' },
     { type: 'builder' },
     { type: 'upload' },
@@ -76,7 +76,7 @@ const CONTROLS = [
     { id: 'wordGap', label: 'Word spacing', min: .5, max: 2.2, step: .05 },
     { id: 'slant', label: 'Slant (°)', min: -15, max: 30, step: 1 },
   ]},
-  { g: 'Natural imperfection', items: [
+  { tab: 'writing', g: 'Natural imperfection', items: [
     { id: 'wobble', label: 'Baseline wobble', min: 0, max: 6, step: .1 },
     { id: 'rot', label: 'Letter rotation (°)', min: 0, max: 8, step: .1 },
     { id: 'sizeJ', label: 'Letter size variation (%)', min: 0, max: 22, step: 1 },
@@ -86,7 +86,7 @@ const CONTROLS = [
     { id: 'pressure', label: 'Pressure / ink variation', min: 0, max: .8, step: .02 },
     { id: 'mistakes', label: 'Crossed-out mistakes (%)', min: 0, max: 12, step: .5 },
   ]},
-  { g: 'Realism pack', open: true, items: [
+  { tab: 'realism', g: 'Realism pack', open: true, items: [
     { type: 'hint', html: 'What separates a real page from a font render: no two letters identical, tiring hand, ink show-through, smudges, folds and scanner flaws.' },
     { id: 'glyphVar', label: 'Per-letter shape variation', min: 0, max: 1, step: .05 },
     { id: 'fatigue', label: 'Hand fatigue (messier down the page)', min: 0, max: 1, step: .05 },
@@ -94,21 +94,20 @@ const CONTROLS = [
     { id: 'bleed', label: 'Ink show-through from back of page', min: 0, max: 1, step: .05 },
     { id: 'smudge', label: 'Smudged ink / graphite', min: 0, max: 1, step: .05 },
   ]},
-  { g: 'Paper wear', items: [
+  { tab: 'paper', g: 'Paper wear', items: [
     { id: 'folds', label: 'Fold creases', min: 0, max: 1, step: .05 },
     { id: 'wrinkles', label: 'Wrinkles & crumple', min: 0, max: 1, step: .05 },
     { id: 'stains', label: 'Coffee / water stains', min: 0, max: 1, step: .05 },
     { id: 'edge', label: 'Worn, darker edges', min: 0, max: 1, step: .05 },
   ]},
-  { g: 'Pen & ink', items: [
+  { tab: 'writing', g: 'Pen & ink', items: [
     { id: 'pen', type: 'select', label: 'Pen type', options: Object.entries(INKS).map(([k, v]) => [k, v.label]) },
-    { id: 'colorPick', type: 'select', label: 'Ink colour', options: Object.entries(COLORS).map(([k, v]) => [v, k]) },
-    { id: 'color', type: 'color', label: 'Custom colour' },
+    { id: 'colorPick', type: 'swatches', label: 'Ink colour' },
     { id: 'thick', label: 'Stroke thickness', min: 0, max: 2.5, step: .05 },
     { id: 'opacity', label: 'Ink strength', min: .4, max: 1, step: .02 },
   ]},
-  { g: 'Paper & layout', items: [
-    { id: 'paper', type: 'select', label: 'Paper', options: Object.entries(PAPERS).map(([k, v]) => [k, v.label]) },
+  { tab: 'paper', g: 'Paper & layout', items: [
+    { id: 'paper', type: 'papers', label: 'Paper stock', options: Object.entries(PAPERS).map(([k, v]) => [k, v.label]) },
     { id: 'tone', type: 'select', label: 'Paper tone', options: [['white', 'Bright white'], ['cream', 'Cream'], ['yellow', 'Yellow'], ['recycled', 'Recycled grey']] },
     { id: 'pitch', label: 'Line spacing (px)', min: 32, max: 80, step: 1 },
     { id: 'marginL', label: 'Left margin', min: 60, max: 260, step: 2 },
@@ -119,13 +118,13 @@ const CONTROLS = [
     { id: 'indent', type: 'check', label: 'Indent paragraphs' },
     { id: 'pageNo', type: 'select', label: 'Page numbers', options: [['none', 'None'], ['top', 'Top right'], ['bottom', 'Bottom centre']] },
   ]},
-  { g: 'Assignment header', items: [
+  { tab: 'text', g: 'Assignment header', items: [
     { type: 'hint', html: 'Written on the first page, like a real submission.' },
     { id: 'hName', type: 'text', label: 'Name' }, { id: 'hRoll', type: 'text', label: 'Roll no. / ID' },
     { id: 'hSubject', type: 'text', label: 'Subject / class' }, { id: 'hDate', type: 'text', label: 'Date' },
     { id: 'hTitle', type: 'text', label: 'Title (centred, underlined)' },
   ]},
-  { g: 'Scan / photo look', items: [
+  { tab: 'realism', g: 'Scan / photo look', items: [
     { id: 'mode', type: 'select', label: 'Look', options: [['clean', 'Clean digital'], ['scan', 'Flatbed scan'], ['photo', 'Phone photo on desk']] },
     { id: 'camTilt', label: 'Page skew (°)', min: -3, max: 3, step: .05 },
     { id: 'shadow', label: 'Edge shadow', min: 0, max: 1, step: .02 },
@@ -141,7 +140,7 @@ const CONTROLS = [
     { id: 'dust', label: 'Dust, hairs & scanner streaks', min: 0, max: 1, step: .05 },
     { id: 'jpeg', label: 'JPEG compression (lower = more artefacts)', min: .45, max: 1, step: .01 },
   ]},
-  { g: 'Export & variation', items: [
+  { tab: 'export', g: 'Export & variation', items: [
     { id: 'quality', type: 'select', label: 'Export quality', options: [['1', 'Standard — 150 dpi'], ['1.333', 'High — 200 dpi'], ['2', 'Print — 300 dpi']] },
     { id: 'seed', type: 'seed', label: 'Variation seed' },
   ]},
@@ -775,7 +774,7 @@ async function render() {
   const words = (S.text.match(/\S+/g) || []).length;
   statusEl.textContent = `${n} page${n > 1 ? 's' : ''} · ${words} words · A4`;
 }
-let timer; const schedule = () => { save(); clearTimeout(timer); timer = setTimeout(render, 140); };
+let timer; const schedule = () => { save(); updateSample(); clearTimeout(timer); timer = setTimeout(render, 140); };
 
 // ---------- export ----------
 const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
@@ -809,6 +808,7 @@ async function exportPdf() {
 // ---------- UI ----------
 const panel = document.getElementById('panel');
 const bound = {}; // id -> {set(value)}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.addhand')) window.FBUI.open(); });
 function field(c) {
   const id = c.id, wrap = document.createElement('div'); wrap.className = 'f';
   const set = (v) => { S[id] = v; schedule(); };
@@ -824,8 +824,7 @@ function field(c) {
     return wrap;
   }
   if (c.type === 'builder') {
-    wrap.innerHTML = '<button class="btn primary" style="width:100%">🖋 Build a font from my handwriting</button><div class="hint">Upload a handwritten PDF, scan or photo. Inkhand reads it automatically and turns your letters into your own font.</div>';
-    wrap.querySelector('button').onclick = () => window.FBUI.open();
+    wrap.innerHTML = '<button class="addhand">+ Add your handwriting</button><div class="hint">Upload a handwritten PDF, scan or photo. Inkhand reads it automatically and turns your letters into your own font.</div>';
     return wrap;
   }
   if (c.type === 'upload') {
@@ -841,20 +840,57 @@ function field(c) {
     return wrap;
   }
   const label = document.createElement('label'); label.textContent = c.label;
-  if (c.type === 'font' || c.type === 'select') {
+  if (c.type === 'font') {
+    const sample = document.createElement('div'); sample.className = 'sample'; sample.id = 'hwSample'; sample.setAttribute('aria-label', 'Handwriting preview');
+    sample.innerHTML = '<span class="txt"></span><span class="cap">Live preview</span>';
+    const list = document.createElement('div'); list.className = 'fontlist'; list.id = 'fontList'; list.setAttribute('role', 'radiogroup'); list.setAttribute('aria-label', c.label);
+    const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = c.label;
+    wrap.append(sample, lab, list); refreshFontSelect(list);
+    bound[id] = (v) => { for (const b of list.children) b.setAttribute('aria-checked', String(b.dataset.font === v)); updateSample(); };
+    return wrap;
+  }
+  if (c.type === 'swatches') {
+    const box = document.createElement('div'); box.className = 'swatches'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', c.label);
+    for (const [name, hex] of Object.entries(COLORS)) {
+      const b = document.createElement('button'); b.className = 'sw'; b.style.background = hex; b.title = name; b.setAttribute('aria-label', name); b.setAttribute('role', 'radio'); b.dataset.hex = hex;
+      b.onclick = () => { S.color = hex; bound.color(hex); schedule(); };
+      box.appendChild(b);
+    }
+    const cw = document.createElement('label'); cw.className = 'sw custom'; cw.title = 'Custom colour';
+    const ci = document.createElement('input'); ci.type = 'color'; ci.value = S.color; ci.setAttribute('aria-label', 'Custom ink colour');
+    ci.oninput = () => { S.color = ci.value; bound.color(ci.value); schedule(); };
+    cw.appendChild(ci); box.appendChild(cw);
+    bound.colorPick = bound.color = (v) => {
+      ci.value = v; let hit = false;
+      for (const b of box.querySelectorAll('.sw[data-hex]')) { const on = b.dataset.hex.toLowerCase() === String(v).toLowerCase(); hit = hit || on; b.setAttribute('aria-checked', String(on)); }
+      cw.style.boxShadow = hit ? '' : '0 0 0 2px var(--accent)'; cw.style.background = hit ? '' : v;
+      updateSample();
+    };
+    const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = c.label;
+    wrap.append(lab, box); return wrap;
+  }
+  if (c.type === 'papers') {
+    const box = document.createElement('div'); box.className = 'papers'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', c.label);
+    for (const [k, P] of Object.entries(PAPERS)) {
+      const b = document.createElement('button'); b.className = 'ptile'; b.dataset.paper = k; b.setAttribute('role', 'radio');
+      const cls = P.lines === 'h' ? 'h' : P.lines === 'grid' ? 'grid' : P.lines === 'dots' ? 'dots' : '';
+      b.innerHTML = `<i class="${cls} ${P.tone || ''}" style="--p:${Math.round(P.pitch / 6)}px"></i>${P.label}`;
+      b.onclick = () => { S.paper = k; S.pitch = P.pitch; bound.pitch(P.pitch); if (P.tone) { S.tone = P.tone; bound.tone(P.tone); } bound.paper(k); schedule(); };
+      box.appendChild(b);
+    }
+    bound[id] = (v) => { for (const b of box.children) b.setAttribute('aria-checked', String(b.dataset.paper === v)); updateSample(); };
+    const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = c.label;
+    wrap.append(lab, box); return wrap;
+  }
+  if (c.type === 'select') {
     const s = document.createElement('select');
-    if (c.type === 'font') { s.id = 'fontSel'; wrap.appendChild(label); wrap.appendChild(s); refreshFontSelect(s); s.onchange = () => set(s.value); bound[id] = (v) => (s.value = v); return wrap; }
     for (const [v, t] of c.options) { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); }
-    const key = id === 'colorPick' ? 'color' : id;
-    s.value = String(S[key]);
+    s.value = String(S[id]);
     s.onchange = () => {
-      if (id === 'colorPick') { S.color = s.value; bound.color(s.value); schedule(); return; }
-      if (id === 'paper') { const P = PAPERS[s.value]; S.paper = s.value; S.pitch = P.pitch; bound.pitch(P.pitch); if (P.tone) { S.tone = P.tone; bound.tone(P.tone); } schedule(); return; }
       if (id === 'pen' && s.value === 'pencil') { S.color = COLORS['Pencil grey']; bound.color(S.color); }
       set(id === 'quality' ? +s.value : s.value);
     };
-    bound[id] = (v) => (s.value = String(v));
-    if (id === 'colorPick') bound.colorPick = (v) => { s.value = [...s.options].some((o) => o.value === v) ? v : s.options[0].value; };
+    bound[id] = (v) => { s.value = String(v); if (id === 'tone') updateSample(); };
     wrap.append(label, s); return wrap;
   }
   if (c.type === 'color') { const i = document.createElement('input'); i.type = 'color'; i.value = S.color; i.oninput = () => { set(i.value); bound.colorPick(i.value); }; bound.color = (v) => { i.value = v; if (bound.colorPick) bound.colorPick(v); }; wrap.append(label, i); return wrap; }
@@ -870,24 +906,78 @@ function field(c) {
   const val = document.createElement('span'); val.className = 'val'; val.textContent = S[id];
   label.appendChild(val);
   const r = document.createElement('input'); r.type = 'range'; r.min = c.min; r.max = c.max; r.step = c.step; r.value = S[id];
-  r.oninput = () => { val.textContent = r.value; set(+r.value); };
-  bound[id] = (v) => { r.value = v; val.textContent = v; };
+  r.oninput = () => { val.textContent = r.value; set(+r.value); if (id === 'size' || id === 'slant' || id === 'letterSpacing') updateSample(); };
+  bound[id] = (v) => { r.value = v; val.textContent = v; if (id === 'size' || id === 'slant' || id === 'letterSpacing') updateSample(); };
   wrap.append(label, r); return wrap;
 }
-function refreshFontSelect(sel) {
-  sel = sel || document.getElementById('fontSel');
-  sel.innerHTML = '';
-  for (const f of Object.keys(FONTS)) { const o = document.createElement('option'); o.value = f; o.textContent = f; o.style.fontFamily = `"${f}"`; sel.appendChild(o); }
-  sel.value = S.font;
+const FONT_NOTES = {
+  'Caveat': 'Everyday casual', 'Homemade Apple': 'Loopy cursive', 'Reenie Beanie': 'Hurried scrawl',
+  'Nothing You Could Do': 'Letter cursive', 'Shadows Into Light': 'Light print', 'Kalam': 'Notebook print',
+  'Covered By Your Grace': 'Bold marker', 'La Belle Aurore': 'Flowing cursive', 'Zeyada': 'Quick slanted',
+  'Waiting for the Sunrise': 'Airy print', 'Cedarville Cursive': 'Neat cursive', 'Dawning of a New Day': 'Thin cursive',
+  'Mansalva': 'Brush print', 'Schoolbell': 'Classroom print', 'Handlee': 'Rounded print',
+  'Architects Daughter': 'Drafting caps', 'Over the Rainbow': 'Storybook hand', 'Gochi Hand': 'Chunky print',
+};
+function sampleWord() {
+  const line = (S.text || '').split('\n').map((l) => l.replace(/^\s*(#+|-|\*)\s*/, '').trim()).find(Boolean) || 'Notes';
+  const w = line.split(/\s+/)[0].replace(/[^\p{L}\p{N}'-]/gu, '');
+  return w && w.length <= 12 ? w : 'Notes';
+}
+function refreshFontSelect(list) {
+  list = list || document.getElementById('fontList'); if (!list) return;
+  list.innerHTML = '';
+  const word = sampleWord();
+  for (const f of Object.keys(FONTS)) {
+    const b = document.createElement('button'); b.className = 'fontrow'; b.dataset.font = f; b.setAttribute('role', 'radio');
+    const bank = FONTS[f].bank, custom = bank || f.startsWith('Custom: ');
+    b.innerHTML = `<span class="nm"></span><span class="smp"></span>`;
+    b.querySelector('.nm').innerHTML = `${esc(custom ? f.replace(/^Custom: /, '') : f)}<small>${custom ? 'Your handwriting' : FONT_NOTES[f] || 'Handwriting'}</small>`;
+    const smp = b.querySelector('.smp'); smp.textContent = bank ? '✎' : word; if (!bank) smp.style.fontFamily = `"${f}", cursive`;
+    b.onclick = () => { S.font = f; bound.font(f); schedule(); };
+    b.setAttribute('aria-checked', String(f === S.font));
+    list.appendChild(b);
+  }
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let lastWord = '';
+function updateSample() {
+  const box = document.getElementById('hwSample'); if (!box) return;
+  const t = box.querySelector('.txt'), bank = FONTS[S.font] && FONTS[S.font].bank;
+  const line = (S.text || '').split('\n').map((l) => l.replace(/^\s*(#+|-|\*)\s*/, '').trim()).find(Boolean) || 'The quick brown fox jumps over the lazy dog';
+  t.textContent = bank ? 'Your handwriting font is drawn on the page preview.' : line;
+  t.style.fontFamily = bank ? 'inherit' : `"${S.font}", cursive`;
+  t.style.fontSize = bank ? '13px' : `${Math.round(S.size * .62 * ((FONTS[S.font] || {}).k || 1))}px`;
+  t.style.letterSpacing = bank ? '' : `${S.letterSpacing * .6}px`;
+  t.style.color = bank ? 'var(--mute)' : S.color;
+  t.style.transform = bank ? '' : `skewX(${-S.slant}deg)`;
+  const P = PAPERS[S.paper] || {};
+  box.style.setProperty('--paper', TONES[S.tone] || TONES.white);
+  box.style.setProperty('--rule', P.lines === 'h' ? '#c4d3ea' : 'transparent');
+  const w = sampleWord();
+  if (w !== lastWord) { lastWord = w; document.querySelectorAll('#fontList .smp').forEach((el) => { if (el.textContent !== '✎') el.textContent = w; }); }
+}
+const panes = {}, tabsEl = document.getElementById('tabs');
+const TABS = [['text', 'Text'], ['writing', 'Writing'], ['paper', 'Paper'], ['realism', 'Realism'], ['export', 'Export']];
+function showTab(k) {
+  for (const [t] of TABS) { panes[t].hidden = t !== k; tabsEl.querySelector(`[data-tab=${t}]`).setAttribute('aria-selected', String(t === k)); }
+  try { localStorage.setItem('inkhand.tab', k); } catch (e) {}
+}
+for (const [k, name] of TABS) {
+  const b = document.createElement('button'); b.textContent = name; b.dataset.tab = k; b.setAttribute('role', 'tab'); b.id = 'tab-' + k;
+  b.onclick = () => showTab(k); tabsEl.appendChild(b);
+  const pane = document.createElement('div'); pane.className = 'tabpane'; pane.setAttribute('role', 'tabpanel'); pane.setAttribute('aria-labelledby', b.id);
+  panes[k] = pane; panel.appendChild(pane);
 }
 for (const grp of CONTROLS) {
-  const d = document.createElement('details'); if (grp.open) d.open = true;
-  d.innerHTML = `<summary>${grp.g}</summary>`;
+  const sec = document.createElement('section'); sec.className = 'sec';
+  sec.innerHTML = `<h3>${grp.g}</h3>`;
   const body = document.createElement('div'); body.className = 'grp';
   for (const c of grp.items) body.appendChild(field(c));
-  d.appendChild(body); panel.appendChild(d);
+  sec.appendChild(body); panes[grp.tab].appendChild(sec);
 }
-function syncAll() { for (const k of Object.keys(bound)) if (k !== 'colorPick' && S[k] !== undefined) bound[k](S[k]); bound.colorPick(S.color); }
+let startTab = 'writing'; try { startTab = localStorage.getItem('inkhand.tab') || 'writing'; } catch (e) {}
+showTab(panes[startTab] ? startTab : 'writing');
+function syncAll() { for (const k of Object.keys(bound)) if (k !== 'colorPick' && S[k] !== undefined) bound[k](S[k]); bound.colorPick(S.color); updateSample(); }
 function shuffle() { S.seed = Math.floor(Math.random() * 99999); bound.seed(S.seed); schedule(); }
 
 const presetsEl = document.getElementById('presets');

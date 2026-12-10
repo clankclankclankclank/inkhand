@@ -48,7 +48,7 @@ Clean **scan** or skewed **phone photo** mode with perspective, shadows, lightin
 One-click **PNG** (single page or all pages) and a **multi-page A4 PDF** written by a tiny dependency-free PDF writer.
 
 ### UI
-Preset styles (Neat, Everyday, Rushed, Classroom, Phone photo, Pencil notes), live preview, zoom, light/dark theme, settings persisted locally.
+Preset looks (Personal letter, Journal, Invitation, Neat, Everyday, Rushed, Classroom, Phone photo, Pencil notes), a tabbed studio panel (Text · Writing · Paper · Realism · Export), a handwriting picker where every style previews itself, a live sample strip in your chosen hand, ink and paper swatches, live page preview, zoom, warm light/dark theme, settings persisted locally.
 
 ## 🧰 Tech stack
 

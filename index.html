@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inkhand — realistic handwriting generator</title>
 <meta name="description" content="Inkhand turns typed text into realistic handwritten A4 pages in your browser: 18 handwriting fonts, pen types, ruled paper, natural imperfections, scan and phone-photo looks, a font builder for your own writing, and PNG/PDF export. Free, private, no build step.">
-<meta name="theme-color" content="#14162b">
+<meta name="theme-color" content="#f6f3ec">
 <link rel="canonical" href="https://clankclankclankclank.github.io/inkhand/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Inkhand — realistic handwriting generator">
@@ -19,28 +19,50 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="./" aria-label="Inkhand home"><img class="logo" src="assets/logo.svg" alt="" width="30" height="30"><b>Inkhand</b><span class="tag">realistic handwriting, generated</span></a>
-  <div class="presets" id="presets" role="group" aria-label="Style presets"></div>
-  <div class="actions">
-    <button class="btn ghost" id="btnShuffle" title="New random variation of the same handwriting">↻ <span>Variation</span></button>
-    <button class="btn ghost" id="btnPng">PNG</button>
-    <button class="btn ghost" id="btnAllPng">All PNGs</button>
-    <button class="btn primary" id="btnPdf">Download PDF</button><label class="mini"><input type="checkbox" id="pdfTextLayer" checked> PDF text layer</label><button class="btn ghost" id="btnDiagnostics">Font diagnostics</button>
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Inkhand home"><img class="logo" src="assets/logo.svg" alt="" width="34" height="34"><b>Inkhand</b></a>
+    <span class="sep" aria-hidden="true"></span><span class="tag">Handwriting desk</span>
+    <span class="grow"></span>
+    <span class="saved" id="saved">Saved on this device</span>
     <button class="icon" id="btnTheme" title="Toggle light / dark" aria-label="Toggle theme">◐</button>
     <a class="icon" href="https://github.com/clankclankclankclank/inkhand" target="_blank" rel="noopener" title="View source on GitHub" aria-label="GitHub repository"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   </div>
 </header>
-<main class="app">
-  <aside class="panel" id="panel"></aside>
-  <section class="stage">
-    <div class="bar">
-      <span id="status" class="status">Loading…</span><span id="fontDiagnostics" role="status"></span>
-      <span class="grow"></span>
-      <label class="zoom">Zoom <input type="range" id="zoom" min="40" max="100" value="80"></label>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Typed text, written by hand<span class="dot">.</span></h1>
+      <p class="lede">Pick a hand, an ink and a paper — Inkhand writes realistic A4 pages right in your browser.</p>
     </div>
-    <div class="pages" id="pages"></div>
-    <footer class="foot">Everything runs locally in your browser — nothing is uploaded. Made for notes, letters, journals, mock-ups and design work; please don’t hand generated pages in as your own graded work.</footer>
+    <div class="hero-act">
+      <button class="btn primary big" id="btnPdf">Download PDF<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12 12 4M6 4h6v6"/></svg></button>
+      <label class="tiny"><input type="checkbox" id="pdfTextLayer" checked> Include searchable text layer</label>
+    </div>
   </section>
+  <div class="studio">
+    <section class="card preview" aria-label="Page preview">
+      <div class="card-head">
+        <h2>Page preview</h2>
+        <span class="chip" id="status">Loading…</span>
+        <span class="grow"></span>
+        <label class="zoom">Zoom <input type="range" id="zoom" min="40" max="100" value="80"></label>
+        <button class="btn soft" id="btnShuffle" title="New random variation of the same handwriting">⟳ Reshuffle</button>
+        <button class="btn soft" id="btnPng">PNG</button>
+        <button class="btn soft" id="btnAllPng">All PNGs</button>
+      </div>
+      <div class="toolbar">
+        <div class="presets" id="presets" role="group" aria-label="Quick looks"></div>
+      </div>
+      <div class="desk"><div class="pages" id="pages"></div></div>
+      <div class="card-foot"><button class="linkish" id="btnDiagnostics">Font diagnostics</button><span id="fontDiagnostics" role="status"></span></div>
+    </section>
+    <aside class="card controls" aria-label="Studio controls">
+      <div class="card-head"><h2>Studio controls</h2></div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </div>
+  <footer class="foot">Everything runs locally in your browser — nothing is uploaded. Made for notes, letters, journals, mock-ups and design work; please don’t hand generated pages in as your own graded work.</footer>
 </main>
 <script>document.getElementById('btnTheme').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('inkhand.theme',n)}catch(e){}}</script>
 <script src="text-tools.js"></script>
