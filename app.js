@@ -244,6 +244,7 @@ function layout() {
 
   const bank0 = bankNow(), EM0 = window.FB.EM;
   const measure = (t, size) => {
+    if (window.InkText.complex(t)) { m.font = `${size}px ${curFam()}, sans-serif`; return m.measureText(t).width; }
     if (!bank0) { m.font = `${size}px ${curFam()}`; return m.measureText(t).width + S.letterSpacing * t.length; }
     let wsum = 0; const sc = size / EM0;
     for (const ch of t) {
@@ -284,12 +285,17 @@ function layout() {
     else if ((mm = body.match(/^(\d+[.)])\s+(.*)$/))) { bullet = mm[1]; body = mm[2]; indent = fs * 1.35; hang = indent; }
     else if (S.indent) indent = fs * 1.6;
 
-    const words = body.split(/\s+/);
+    const words = window.InkText.tokens(body), rtlLine = window.InkText.rtl(body);
     let items = [], x = indent, first = true, lineIdx = 0;
     const flush = (isLast) => {
       ensure();
       let x0 = g.left, total = x;
       if (center) { const used = items.length ? items[items.length - 1].x + items[items.length - 1].w : 0; x0 = g.left + (g.right - g.left - used) / 2; }
+      if (rtlLine && items.length) {
+        const used = items.at(-1).x + items.at(-1).w;
+        items = items.map(it => ({...it,x:used-it.x-it.w}));
+        x0 = g.right-used;
+      }
       const line = { row: row++, items, size, x0, kind, underline: underline && isLast ? false : false };
       if (bullet && lineIdx === 0) line.bullet = bullet;
       if (underline) line.underline = true;
@@ -431,6 +437,13 @@ function drawInk(ctx, page, pi, g, q) {
       const wsc = 1 + gauss(r2) * S.sizeJ / 100 * .5, wa = 1 - Math.abs(gauss(r2)) * S.pressure * .12;
       const ix = startX + it.x;
       const sy = (x) => baseY + (x - line.x0) * Math.tan(slope);
+      // Keep complex-script clusters together for browser shaping and fallback fonts.
+      if (window.InkText.complex(it.t)) {
+        ctx.save();ctx.translate(ix,sy(ix)+wdy);ctx.rotate(wrot+slope);
+        ctx.font=`${size*wsc}px ${curFam()}, sans-serif`;ctx.direction=window.InkText.rtl(it.t)?'rtl':'ltr';ctx.textAlign='left';
+        ctx.fillStyle=color;ctx.globalAlpha=ink.alpha*S.opacity*lineA*wa;ctx.fillText(it.t,0,0);ctx.restore();
+        continue;
+      }
       let gx = 0, bx = 0;
       for (let i = 0; i < it.t.length; i++) {
         const ch = it.t[i];
@@ -787,7 +800,7 @@ async function exportPdf() {
     await new Promise((r) => setTimeout(r, 30));
     const cv = await renderOne(i, +S.quality);
     const b = await toBlob(cv, 'image/jpeg', .92);
-    pgs.push({ data: new Uint8Array(await b.arrayBuffer()), w: cv.width, h: cv.height });
+    pgs.push({ data: new Uint8Array(await b.arrayBuffer()), w: cv.width, h: cv.height, text: document.getElementById('pdfTextLayer').checked ? window.InkText.pageText(LAYOUT.pages[i]) : '' });
   }
   dl(window.buildPDF(pgs), 'inkhand-generated.pdf');
   statusEl.textContent = 'PDF saved.';
@@ -898,6 +911,10 @@ document.getElementById('btnShuffle').onclick = shuffle;
 document.getElementById('btnPng').onclick = () => exportPng(0);
 document.getElementById('btnAllPng').onclick = exportAllPng;
 document.getElementById('btnPdf').onclick = exportPdf;
+document.getElementById('btnDiagnostics').onclick=()=>{
+ const bank=bankNow(), chars=[...new Set(Array.from(S.text).filter(c=>!/^\s$/u.test(c)))],missing=bank?chars.filter(c=>!glyphFor(bank,c)):[];
+ document.getElementById('fontDiagnostics').textContent=(bank?'Custom glyph coverage: '+(chars.length-missing.length)+' / '+chars.length+' unique characters. Fallback: '+(missing.slice(0,50).join(' ')||'none'):'Built-in font: browser fallback used where necessary.')+' Complex-script text is drawn in shaped word runs; mixed-direction layout remains approximate.';
+};
 document.getElementById('zoom').oninput = applyZoom;
 S.quality = +S.quality;
 bound.quality && bound.quality(S.quality);

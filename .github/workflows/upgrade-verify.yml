@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --check app.js && node --check builder.js && node --check builder-ui.js && node --check pdf.js
+      - run: node --check app.js && node --check builder.js && node --check builder-ui.js && node --check pdf.js && node --test tests/text-tools.test.cjs
       - name: Browser workflow smoke test
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" playwright@1.58.2
