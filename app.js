@@ -968,7 +968,9 @@ for (const [k, name] of TABS) {
   const pane = document.createElement('div'); pane.className = 'tabpane'; pane.setAttribute('role', 'tabpanel'); pane.setAttribute('aria-labelledby', b.id);
   panes[k] = pane; panel.appendChild(pane);
 }
-for (const grp of CONTROLS) {
+const GROUP_ORDER = ['Text', 'Assignment header', 'Handwriting', 'Pen & ink', 'Natural imperfection', 'Paper & layout', 'Paper wear', 'Realism pack', 'Scan / photo look', 'Export & variation'];
+const rank = (g) => { const i = GROUP_ORDER.indexOf(g); return i < 0 ? 99 : i; };
+for (const grp of [...CONTROLS].sort((a, b) => rank(a.g) - rank(b.g))) {
   const sec = document.createElement('section'); sec.className = 'sec';
   sec.innerHTML = `<h3>${grp.g}</h3>`;
   const body = document.createElement('div'); body.className = 'grp';

@@ -19,7 +19,14 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r index.html style.css app.js builder.js builder-ui.js pdf.js fonts vendor assets _site/
+          cp -r index.html style.css app.js text-tools.js builder.js builder-ui.js pdf.js fonts vendor assets _site/
+      - name: Check every file index.html loads was copied
+        run: |
+          missing=0
+          for f in $(grep -oE '(src|href)="[^"#:]+"' index.html | sed -E 's/^(src|href)="//; s/"$//' | grep -v '^\./$'); do
+            [ -e "_site/$f" ] || { echo "::error::$f is referenced by index.html but missing from _site"; missing=1; }
+          done
+          exit $missing
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
