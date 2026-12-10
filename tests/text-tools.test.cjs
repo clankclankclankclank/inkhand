@@ -1,0 +1,4 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const t=require('../text-tools.js');
+test('complex-script detection and Unicode PDF string encoding',()=>{assert.equal(t.complex('abc'),false);assert.equal(t.complex('日本語'),true);assert.equal(t.rtl('مرحبا'),true);assert.equal(t.pdfUnicode('A😀'),'FEFF0041D83DDE00');assert.equal(t.tokens('日本語').join(''),'日本語');});
+test('page text excludes crossed out mistakes',()=>{assert.equal(t.pageText({lines:[{bullet:'dot',items:[{t:'bad',strike:true},{t:'good',ins:'word'}]}]}),'• good word');});
+test('generated PDF contains Unicode ActualText and invisible text',async()=>{global.window={InkText:t};require('../pdf.js');const b=await window.buildPDF([{data:Uint8Array.from([255,216,255,217]),w:1,h:1,text:'hello 日本'}]).text();assert.match(b,/ActualText <FEFF00680065006C006C006F002065E5672C>/);assert.match(b,/3 Tr/);assert.match(b,/\\/Font/);});
