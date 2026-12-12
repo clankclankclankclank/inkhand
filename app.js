@@ -778,7 +778,7 @@ let timer; const schedule = () => { save(); updateSample(); clearTimeout(timer);
 
 // ---------- export ----------
 const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-const toBlob = (cv, type, qual) => new Promise((r) => cv.toBlob(r, type, qual));
+const toBlob = (cv, type, qual) => new Promise((resolve, reject) => cv.toBlob(blob => blob ? resolve(blob) : reject(new Error('Canvas export failed')), type, qual));
 async function exportPng(i) {
   statusEl.textContent = 'Rendering PNG…';
   await ensureFont(); LAYOUT = layout();
