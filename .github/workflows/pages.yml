@@ -19,7 +19,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r index.html style.css app.js text-tools.js builder.js builder-ui.js pdf.js fonts vendor assets _site/
+          cp -r index.html style.css app.js text-tools.js builder.js builder-ui.js pdf.js penroom fonts vendor assets _site/
       - name: Check every file index.html loads was copied
         run: |
           missing=0

@@ -929,10 +929,11 @@ function refreshFontSelect(list) {
   const word = sampleWord();
   for (const f of Object.keys(FONTS)) {
     const b = document.createElement('button'); b.className = 'fontrow'; b.dataset.font = f; b.setAttribute('role', 'radio');
-    const bank = FONTS[f].bank, custom = bank || f.startsWith('Custom: ');
+    const bank = FONTS[f].bank, builtin = bank && BANKS[f] && BANKS[f].builtin, custom = (bank && !builtin) || f.startsWith('Custom: ');
     b.innerHTML = `<span class="nm"></span><span class="smp"></span>`;
-    b.querySelector('.nm').innerHTML = `${esc(custom ? f.replace(/^Custom: /, '') : f)}<small>${custom ? 'Your handwriting' : FONT_NOTES[f] || 'Handwriting'}</small>`;
+    b.querySelector('.nm').innerHTML = `${esc(custom ? f.replace(/^Custom: /, '') : f)}<small>${builtin ? 'Traced from real handwriting' : custom ? 'Your handwriting' : FONT_NOTES[f] || 'Handwriting'}</small>`;
     const smp = b.querySelector('.smp'); smp.textContent = bank ? '✎' : word; if (!bank) smp.style.fontFamily = `"${f}", cursive`;
+    if (builtin) { const cv = window.FB.previewCanvas(BANKS[f], [word], 9, 110); cv.className = 'smp-img'; smp.replaceChildren(cv); }
     b.onclick = () => { S.font = f; bound.font(f); schedule(); };
     b.setAttribute('aria-checked', String(f === S.font));
     list.appendChild(b);
@@ -944,7 +945,7 @@ function updateSample() {
   const box = document.getElementById('hwSample'); if (!box) return;
   const t = box.querySelector('.txt'), bank = FONTS[S.font] && FONTS[S.font].bank;
   const line = (S.text || '').split('\n').map((l) => l.replace(/^\s*(#+|-|\*)\s*/, '').trim()).find(Boolean) || 'The quick brown fox jumps over the lazy dog';
-  t.textContent = bank ? 'Your handwriting font is drawn on the page preview.' : line;
+  t.textContent = bank ? (BANKS[S.font] && BANKS[S.font].builtin ? 'Traced handwriting is drawn on the page preview.' : 'Your handwriting font is drawn on the page preview.') : line;
   t.style.fontFamily = bank ? 'inherit' : `"${S.font}", cursive`;
   t.style.fontSize = bank ? '13px' : `${Math.round(S.size * .62 * ((FONTS[S.font] || {}).k || 1))}px`;
   t.style.letterSpacing = bank ? '' : `${S.letterSpacing * .6}px`;
@@ -954,7 +955,7 @@ function updateSample() {
   box.style.setProperty('--paper', TONES[S.tone] || TONES.white);
   box.style.setProperty('--rule', P.lines === 'h' ? '#c4d3ea' : 'transparent');
   const w = sampleWord();
-  if (w !== lastWord) { lastWord = w; document.querySelectorAll('#fontList .smp').forEach((el) => { if (el.textContent !== '✎') el.textContent = w; }); }
+  if (w !== lastWord) { lastWord = w; document.querySelectorAll('#fontList .smp').forEach((el) => { if (!el.firstElementChild && el.textContent !== '✎') el.textContent = w; }); }
 }
 const panes = {}, tabsEl = document.getElementById('tabs');
 const TABS = [['text', 'Text'], ['writing', 'Writing'], ['paper', 'Paper'], ['realism', 'Realism'], ['export', 'Export']];
@@ -998,7 +999,7 @@ function unregisterBank(name) {
   if (S.font === name) { S.font = DEFAULTS.font; bound.font = bound.font; }
   refreshFontSelect(); if (bound.font) bound.font(S.font); schedule();
 }
-window.Inkhand = { registerBank, unregisterBank, banks: () => Object.keys(BANKS), getBank: (n) => BANKS[n], useFont: (n) => { S.font = n; bound.font(n); const b = BANKS[n]; if (b && b.slant != null) { S.slant = clamp(Math.round(b.slant), -15, 30); bound.slant(S.slant); } schedule(); } };
+window.Inkhand = { registerBank, unregisterBank, banks: () => Object.keys(BANKS).filter((n) => !BANKS[n].builtin), getBank: (n) => BANKS[n], useFont: (n) => { S.font = n; bound.font(n); const b = BANKS[n]; if (b && b.slant != null) { S.slant = clamp(Math.round(b.slant), -15, 30); bound.slant(S.slant); } schedule(); } };
 document.getElementById('btnShuffle').onclick = shuffle;
 document.getElementById('btnPng').onclick = () => exportPng(0);
 document.getElementById('btnAllPng').onclick = exportAllPng;
@@ -1011,6 +1012,7 @@ document.getElementById('zoom').oninput = applyZoom;
 S.quality = +S.quality;
 bound.quality && bound.quality(S.quality);
 syncAll();
+if (window.PenroomBanks) window.PenroomBanks(window.FB).forEach((b) => registerBank(b, false));
 window.FB.loadAll().then((banks) => { banks.forEach((b) => registerBank(b, false)); if (FONTS[S.font]) bound.font(S.font); }).finally(() => render());
 window.__inkhand = { S, render, get layout() { return LAYOUT; } };
 })();

@@ -102,6 +102,7 @@ input[type=file]{font-size:12px;color:var(--mute);max-width:100%}
 .fontrow .nm small{font-size:11px;color:var(--mute)}
 .fontrow .smp{font-size:25px;line-height:1;color:var(--ink);white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
 .fontrow[aria-checked=true] .smp{color:var(--accent)}
+.fontrow .smp-img{height:28px;width:auto;border-radius:4px;mix-blend-mode:multiply}
 .addhand{background:none;border:0;padding:2px 0;color:var(--accent);font:inherit;font-size:13.5px;cursor:pointer;justify-self:start}
 .addhand:hover{text-decoration:underline}
 .swatches{display:flex;gap:9px;flex-wrap:wrap;align-items:center}

@@ -35,6 +35,8 @@ Most "text to handwriting" tools just print a font on lined paper. Inkhand simul
 - Per-letter shape variation, baseline wobble, letter rotation and size jitter, uneven word gaps, line drift and tilt.
 - **Hand fatigue** (gets messier down the page), crossed-out words and caret insertions (`^`).
 
+- **Traced real-hand alphabets** from Penroom: Arpit’s notebook (plus Compact and Slanted), SE field notes, SE assignment print, Assignment small caps, Letter cursive, Storybook hand, Margin print, Drafting notes, Notebook print, Flowing cursive and Journal hand. Every pen, paper and realism setting applies to them.
+
 ### Pens & ink
 Ballpoint, gel, fountain pen (with ink pooling), HB pencil and felt-tip — with adjustable colour, stroke thickness, pressure variation, ink show-through and smudging.
 
@@ -113,6 +115,10 @@ Every push to `main` deploys to GitHub Pages through `.github/workflows/pages.ym
 - [ ] Per-paragraph style overrides
 - [ ] Faster font-builder OCR with WebGPU
 - [ ] Shareable settings links
+
+## 🙏 Credits
+
+The traced alphabets in `penroom/` come from [Penroom](https://github.com/dokja-5149/hand-written-) by dokja-5149 and are used with permission. They are not covered by Inkhand's MIT license; see [NOTICE](NOTICE).
 
 ## ⚖️ Responsible use
 
