@@ -31,6 +31,8 @@ const PAPERS = {
   graph:   { label: 'Graph paper', pitch: 40, lines: 'grid', margin: 'none' },
   dotted:  { label: 'Dot grid', pitch: 40, lines: 'dots', margin: 'none' },
   plain:   { label: 'Plain (unruled)', pitch: 54, lines: 'none', margin: 'none' },
+  // Penroom's bordered assignment sheet, without the university emblem printed on the original.
+  bordered: { label: 'Bordered assignment', pitch: 54, lines: 'none', margin: 'none', border: true, layout: { marginL: 140, marginR: 140, topBand: 170 } },
 };
 const TONES = { white: '#fcfcfa', cream: '#f6f0e1', yellow: '#f6eea0', recycled: '#ece9e1' };
 
@@ -364,6 +366,14 @@ function drawPaper(ctx, g, q) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
     if (P.margin === 'double') { ctx.beginPath(); ctx.moveTo(x - 6, 0); ctx.lineTo(x - 6, H); ctx.stroke(); }
   }
+  if (P.border) {
+    // Penroom's 794-unit A4 frame, scaled to this canvas; corners are deliberately a little off-square like the printed sheet.
+    const k = W / 794, navy = '#1a294f';
+    ctx.strokeStyle = navy; ctx.lineWidth = 2.5 * k; ctx.lineJoin = 'miter';
+    ctx.beginPath(); [[68, 85], [58, 1089], [749, 1091], [755, 85]].forEach(([x, y], i) => i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k)); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = navy; ctx.font = `bold ${15 * k}px Arial, sans-serif`; ctx.fillText('Page No.', 570 * k, 75 * k);
+    ctx.lineWidth = 1.6 * k; ctx.setLineDash([2 * k, 2 * k]); ctx.beginPath(); ctx.moveTo(637 * k, 75 * k); ctx.lineTo(744 * k, 75 * k); ctx.stroke(); ctx.setLineDash([]);
+  }
   if (S.stains > 0) {
     const rs = rngOf(S.seed + 77), sx = W * (.45 + rs() * .45), sy = H * (.5 + rs() * .4), R = 90 + rs() * 70;
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.filter = 'blur(2px)';
@@ -514,7 +524,7 @@ function drawInk(ctx, page, pi, g, q) {
   // page numbers
   if (S.pageNo !== 'none' && pi >= 0) {
     ctx.font = `${S.size * fk * .8}px ${curFam()}`;
-    if (S.pageNo === 'top') pageNo(String(pi + 1), W - S.marginR - 10, S.topBand - 14);
+    if (S.pageNo === 'top') { if (PAPERS[S.paper].border) pageNo(String(pi + 1), 680 * W / 794, 71 * W / 794); else pageNo(String(pi + 1), W - S.marginR - 10, S.topBand - 14); }
     else pageNo(`- ${pi + 1} -`, W / 2 - 20, H - 60);
   }
   ctx.restore();
@@ -877,9 +887,9 @@ function field(c) {
     const box = document.createElement('div'); box.className = 'papers'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', c.label);
     for (const [k, P] of Object.entries(PAPERS)) {
       const b = document.createElement('button'); b.className = 'ptile'; b.dataset.paper = k; b.setAttribute('role', 'radio');
-      const cls = P.lines === 'h' ? 'h' : P.lines === 'grid' ? 'grid' : P.lines === 'dots' ? 'dots' : '';
+      const cls = P.lines === 'h' ? 'h' : P.lines === 'grid' ? 'grid' : P.lines === 'dots' ? 'dots' : P.border ? 'border' : '';
       b.innerHTML = `<i class="${cls} ${P.tone || ''}" style="--p:${Math.round(P.pitch / 6)}px"></i>${P.label}`;
-      b.onclick = () => { S.paper = k; S.pitch = P.pitch; bound.pitch(P.pitch); if (P.tone) { S.tone = P.tone; bound.tone(P.tone); } bound.paper(k); schedule(); };
+      b.onclick = () => { S.paper = k; S.pitch = P.pitch; bound.pitch(P.pitch); for (const [lk, lv] of Object.entries(P.layout || {})) { S[lk] = lv; bound[lk](lv); } if (P.tone) { S.tone = P.tone; bound.tone(P.tone); } bound.paper(k); schedule(); };
       box.appendChild(b);
     }
     bound[id] = (v) => { for (const b of box.children) b.setAttribute('aria-checked', String(b.dataset.paper === v)); updateSample(); };
