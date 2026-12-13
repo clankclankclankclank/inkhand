@@ -39,6 +39,10 @@ Most "text to handwriting" tools just print a font on lined paper. Inkhand simul
 
 - **Traced real-hand alphabets** from Penroom: Arpit’s notebook (plus Compact and Slanted), SE field notes, SE assignment print, Assignment small caps, Letter cursive, Storybook hand, Margin print, Drafting notes, Notebook print, Flowing cursive and Journal hand. Every pen, paper and realism setting applies to them.
 
+### Assignment content
+- **Tables**: write rows as `a | b | c`. Columns fill the page, cells wrap, borders are drawn by hand and the header row repeats on each new page.
+- **Corrections**: `[[teh=>the]]` crosses out the first word and writes the fix beside it. **Page breaks**: a line with `[page break]`.
+
 ### Pens & ink
 Ballpoint, gel, fountain pen (with ink pooling), HB pencil and felt-tip — with adjustable colour, stroke thickness, pressure variation, ink show-through and smudging.
 

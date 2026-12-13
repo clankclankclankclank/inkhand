@@ -67,7 +67,7 @@ In conclusion, photosynthesis is essential to maintaining the balance of gases i
 const CONTROLS = [
   { tab: 'text', g: 'Text', open: true, items: [
     { id: 'text', type: 'textarea' },
-    { type: 'hint', html: 'Tip: <b># Heading</b> is centred &amp; underlined, <b>[[teh=&gt;the]]</b> crosses out a word and writes the fix, <b>[page break]</b> starts a new page, <b>- item</b> makes bullets, blank lines keep paragraph gaps. Your own handwriting can be added under <b>Writing</b>.' },
+    { type: 'hint', html: 'Tip: <b># Heading</b> is centred &amp; underlined, <b>[[teh=&gt;the]]</b> crosses out a word and writes the fix, <b>[page break]</b> starts a new page, <b>a | b | c</b> rows make a table, <b>- item</b> makes bullets, blank lines keep paragraph gaps. Your own handwriting can be added under <b>Writing</b>.' },
   ]},
   { tab: 'writing', g: 'Handwriting', open: true, items: [
     { id: 'font', type: 'font', label: 'Handwriting style' },
@@ -243,7 +243,7 @@ function layout() {
   const fk = fontKey().k, fs = S.size * fk;
   const pages = [];
   let cur, row;
-  const newPage = () => { cur = { lines: [] }; pages.push(cur); row = 0; };
+  const newPage = () => { cur = { lines: [], tables: [] }; pages.push(cur); row = 0; };
   const ensure = () => { if (row >= g.rows.length) newPage(); };
   newPage();
 
@@ -280,8 +280,49 @@ function layout() {
   }
   if (cur.lines.length) row++; // blank line after header
 
+  // Tables (from Penroom): rows of "a | b | c" fill the text width; cells wrap and the header repeats on each new page.
+  const table = (rows) => {
+    const full = g.right - g.left, n = Math.max(...rows.map((r) => r.length)), cols = [...Array(n).keys()];
+    const sizing = (sz) => { const pad = sz * .35; return { sz, pad,
+      need: cols.map((i) => Math.max(...rows.map((r) => measure(r[i] || '', sz))) + 2 * pad),
+      least: cols.map((i) => Math.max(sz, ...rows.flatMap((r) => window.InkText.marked(r[i] || '').map((w) => measure(w.t, sz)))) + 2 * pad) }; };
+    let fit = sizing(fs * .85), sumL = fit.least.reduce((a, b) => a + b, 0);
+    // Too many columns for the hand's size: write the whole table smaller until the longest words fit.
+    if (sumL > full) { fit = sizing(fit.sz * full / sumL * .97); sumL = fit.least.reduce((a, b) => a + b, 0); }
+    const { sz, pad, need, least } = fit, sumN = need.reduce((a, b) => a + b, 0);
+    let widths = sumN <= full ? need : least.map((l, i) => l + Math.max(0, need[i] - l) * Math.max(0, full - sumL) / Math.max(1, sumN - sumL));
+    const k = full / widths.reduce((a, b) => a + b, 0); widths = widths.map((w) => w * k);
+    const xs = widths.reduce((a, w) => (a.push(a[a.length - 1] + w), a), [0]), space = measure(' ', sz);
+    const wrapCell = (text, i) => {
+      const lines = [[]]; let x = 0;
+      for (const w of window.InkText.marked(text)) {
+        const ww = measure(w.t, sz), line = lines[lines.length - 1], gap = line.length ? space : 0;
+        if (line.length && x + gap + ww > widths[i] - 2 * pad) { lines.push([{ ...w, x: 0, w: ww }]); x = ww; }
+        else { line.push({ ...w, x: x + gap, w: ww }); x += gap + ww; }
+      }
+      return lines;
+    };
+    let tb = null;
+    const emit = (cells) => {
+      const wrapped = cols.map((i) => wrapCell(cells[i] || '', i)), h = Math.max(1, ...wrapped.map((c) => c.length));
+      if (row + h > g.rows.length) { newPage(); tb = null; if (cells !== rows[0]) emit(rows[0]); }
+      if (!tb) { tb = { xs: xs.map((x) => g.left + x), bands: [] }; cur.tables.push(tb); }
+      for (let l = 0; l < h; l++) cur.lines.push({ row: row + l, size: sz, x0: g.left, kind: 'td', items: wrapped.flatMap((c, i) => (c[l] || []).map((it) => ({ ...it, x: xs[i] + pad + it.x, ins: null }))) });
+      tb.bands.push([row, row + h]); row += h;
+    };
+    ensure(); rows.forEach(emit);
+  };
+  const isRow = (l) => l.includes('|') && l.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').length > 1;
+  const cellsOf = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+
   const paras = normText(S.text).split('\n');
-  for (const raw of paras) {
+  for (let li = 0; li < paras.length; li++) {
+    const raw = paras[li];
+    if (isRow(raw)) {
+      const rows = [];
+      for (; li < paras.length && isRow(paras[li]); li++) if (!/^[\s|:-]+$/.test(paras[li])) rows.push(cellsOf(paras[li])); // skip "---|---" rules
+      li--; if (rows.length) table(rows); continue;
+    }
     if (window.InkText.isPageBreak(raw)) { if (cur.lines.length || row) newPage(); continue; }
     if (!raw.trim()) { row++; if (row > g.rows.length) { newPage(); } continue; }
     let size = fs, indent = 0, hang = 0, kind = 'p', body = raw.trim(), bullet = null, center = false, underline = false;
@@ -523,6 +564,18 @@ function drawInk(ctx, page, pi, g, q) {
       ctx.bezierCurveTo(x1 + (x2 - x1) * .3, yb + 2 + gauss(r2), x1 + (x2 - x1) * .7, yb - 1.5 + gauss(r2), x2, yb + 1 + gauss(r2));
       ctx.stroke(); ctx.restore();
     }
+  }
+
+  // table rules: one slightly bowed pen line per border
+  for (const tb of page.tables || []) {
+    const r3 = rngOf(S.seed * 59 + pi * 13 + tb.bands[0][0]), P = g.P;
+    const top = (rw) => g.rows[rw] - P * .78, y0 = top(tb.bands[0][0]), y1 = g.rows[tb.bands[tb.bands.length - 1][1] - 1] + P * .22;
+    ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha = .82 * S.opacity; ctx.lineWidth = 1.3 + S.thick * .5; ctx.lineCap = 'round';
+    const pen = (x1, ya, x2, yb) => { const bow = (r3() - .5) * 3; ctx.beginPath(); ctx.moveTo(x1 + (r3() - .5) * 2, ya + (r3() - .5) * 2); ctx.quadraticCurveTo((x1 + x2) / 2 + (ya !== yb ? bow : 0), (ya + yb) / 2 + (ya === yb ? bow : 0), x2 + (r3() - .5) * 2, yb + (r3() - .5) * 2); ctx.stroke(); };
+    for (const [a] of tb.bands) pen(tb.xs[0], top(a), tb.xs[tb.xs.length - 1], top(a));
+    pen(tb.xs[0], y1, tb.xs[tb.xs.length - 1], y1);
+    for (const x of tb.xs) pen(x, y0, x, y1);
+    ctx.restore();
   }
 
   // page numbers
