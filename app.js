@@ -926,6 +926,8 @@ function field(c) {
       const url = URL.createObjectURL(file);
       try {
         const img = new Image(); img.src = url; await img.decode();
+        // Forget traces no longer in the text (pruned only on upload, so undoing a deletion still works until then).
+        for (const old of Object.keys(DIAGRAMS)) if (!S.text.includes(`[diagram:${old}]`)) delete DIAGRAMS[old];
         const id = String(Date.now()); DIAGRAMS[id] = traceInk(img, [0, 0, img.naturalWidth, img.naturalHeight], 640);
         st.textContent = saveDiagrams() ? 'Diagram inserted.' : 'Diagram inserted for this session (browser storage is full).';
         const a = t.selectionStart, nl = a && t.value[a - 1] !== '\n' ? '\n' : ''; t.setRangeText(`${nl}[diagram:${id}]\n`, a, t.selectionEnd, 'end'); set(t.value);
@@ -989,7 +991,7 @@ function field(c) {
       const b = document.createElement('button'); b.className = 'ptile'; b.dataset.paper = k; b.setAttribute('role', 'radio');
       const cls = P.lines === 'h' ? 'h' : P.lines === 'grid' ? 'grid' : P.lines === 'dots' ? 'dots' : P.border ? 'border' : P.photos ? 'photo' : '';
       b.innerHTML = `<i class="${cls} ${P.tone || ''}" style="--p:${Math.round(P.pitch / 6)}px"></i>${P.label}`;
-      b.onclick = () => { S.paper = k; S.pitch = P.pitch; bound.pitch(P.pitch); for (const [lk, lv] of Object.entries(P.layout || {})) { S[lk] = lv; bound[lk](lv); } if (P.tone) { S.tone = P.tone; bound.tone(P.tone); } bound.paper(k); schedule(); };
+      b.onclick = () => { for (const lk of Object.keys(PAPERS[S.paper].layout || {})) if (!(P.layout && lk in P.layout)) { S[lk] = DEFAULTS[lk]; bound[lk](DEFAULTS[lk]); } S.paper = k; S.pitch = P.pitch; bound.pitch(P.pitch); for (const [lk, lv] of Object.entries(P.layout || {})) { S[lk] = lv; bound[lk](lv); } if (P.tone) { S.tone = P.tone; bound.tone(P.tone); } bound.paper(k); schedule(); };
       box.appendChild(b);
     }
     bound[id] = (v) => { for (const b of box.children) b.setAttribute('aria-checked', String(b.dataset.paper === v)); updateSample(); };
@@ -1100,7 +1102,7 @@ function shuffle() { S.seed = Math.floor(Math.random() * 99999); bound.seed(S.se
 const presetsEl = document.getElementById('presets');
 for (const [name, p] of Object.entries(PRESETS)) {
   const b = document.createElement('button'); b.textContent = name;
-  b.onclick = () => { Object.assign(S, DEFAULTS, { text: S.text, hName: S.hName, hRoll: S.hRoll, hSubject: S.hSubject, hDate: S.hDate, hTitle: S.hTitle, seed: S.seed, paper: S.paper, tone: S.tone, pitch: S.pitch, color: S.color, pen: S.pen }, p); if (p.pen && p.pen !== 'pencil' && S.color === COLORS['Pencil grey']) S.color = DEFAULTS.color; syncAll(); schedule(); };
+  b.onclick = () => { Object.assign(S, DEFAULTS, { text: S.text, hName: S.hName, hRoll: S.hRoll, hSubject: S.hSubject, hDate: S.hDate, hTitle: S.hTitle, seed: S.seed, paper: S.paper, tone: S.tone, pitch: S.pitch, color: S.color, pen: S.pen }, p); if (p.pen && p.pen !== 'pencil' && S.color === COLORS['Pencil grey']) S.color = DEFAULTS.color; Object.assign(S, (PAPERS[S.paper] || {}).layout); syncAll(); schedule(); };
   presetsEl.appendChild(b);
 }
 function registerBank(bank, select) {
