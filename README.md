@@ -41,6 +41,7 @@ Most "text to handwriting" tools just print a font on lined paper. Inkhand simul
 
 ### Assignment content
 - **Tables**: write rows as `a | b | c`. Columns fill the page, cells wrap, borders are drawn by hand and the header row repeats on each new page.
+- **Diagrams**: Insert diagram traces the dark lines of a PNG, JPG or WebP graph into ink, keeping its shapes and labels; a slider adds a slight hand-drawn wobble.
 - **Corrections**: `[[teh=>the]]` crosses out the first word and writes the fix beside it. **Page breaks**: a line with `[page break]`.
 
 ### Pens & ink

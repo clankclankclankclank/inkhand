@@ -1,7 +1,7 @@
 Inkhand is MIT licensed (see LICENSE), except for the files in penroom/ listed below.
 
 penroom/lettering.js, additional-hands.js, desk-hands.js, ink-samples.js,
-reference-hands.js, ref-extra.js and notebook-hand.js come from Penroom
+reference-hands.js, ref-extra.js, notebook-hand.js and trace.js come from Penroom
 (https://github.com/dokja-5149/hand-written-) by dokja-5149 and are used with
 the author's permission. They include alphabets traced from real handwriting
 (including Arpit's notebook) and are not covered by Inkhand's MIT license.

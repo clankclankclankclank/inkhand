@@ -58,7 +58,7 @@ In conclusion, photosynthesis is essential to maintaining the balance of gases i
   marginLine: true, holes: true, indent: true, pageNo: 'top',
   hName: '', hRoll: '', hSubject: '', hDate: '', hTitle: '',
   mode: 'scan', camTilt: .4, shadow: .25, light: .2, grain: .35, blur: .3, contrast: 1.04, bright: 1, warmth: .06,
-  glyphVar: .55, fatigue: .4, pace: 0, inserts: 1, bleed: .35, smudge: .25,
+  glyphVar: .55, fatigue: .4, pace: 0, diagramWobble: 35, inserts: 1, bleed: .35, smudge: .25,
   folds: .35, wrinkles: .35, stains: 0, edge: .3,
   persp: .3, noise: .4, dust: .4, glare: .2, jpeg: .82,
   quality: 1, seed: 7,
@@ -67,7 +67,8 @@ In conclusion, photosynthesis is essential to maintaining the balance of gases i
 const CONTROLS = [
   { tab: 'text', g: 'Text', open: true, items: [
     { id: 'text', type: 'textarea' },
-    { type: 'hint', html: 'Tip: <b># Heading</b> is centred &amp; underlined, <b>[[teh=&gt;the]]</b> crosses out a word and writes the fix, <b>[page break]</b> starts a new page, <b>a | b | c</b> rows make a table, <b>- item</b> makes bullets, blank lines keep paragraph gaps. Your own handwriting can be added under <b>Writing</b>.' },
+    { type: 'hint', html: 'Tip: <b># Heading</b> is centred &amp; underlined, <b>[[teh=&gt;the]]</b> crosses out a word and writes the fix, <b>[page break]</b> starts a new page, <b>a | b | c</b> rows make a table, <b>Insert diagram</b> traces a graph image into ink, <b>- item</b> makes bullets, blank lines keep paragraph gaps. Your own handwriting can be added under <b>Writing</b>.' },
+    { id: 'diagramWobble', label: 'Diagram line variation', min: 0, max: 100, step: 1 },
   ]},
   { tab: 'writing', g: 'Handwriting', open: true, items: [
     { id: 'font', type: 'font', label: 'Handwriting style' },
@@ -165,6 +166,13 @@ const PRESETS = {
 let S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem('inkhand.v1') || localStorage.getItem('scribe.v1') || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem('inkhand.v1', JSON.stringify(S)); } catch (e) {} };
+// Traced diagrams ({width, height, loops} from Penroom's traceInk) live apart from S so settings stay small.
+const DIAGRAMS = {};
+try {
+  for (const [id, d] of Object.entries(JSON.parse(localStorage.getItem('inkhand.diagrams') || '{}')))
+    if (/^\d+$/.test(id) && d && d.width > 0 && d.width <= 640 && d.height > 0 && d.height <= 640 && Array.isArray(d.loops) && d.loops.every((l) => Array.isArray(l) && l.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))) DIAGRAMS[id] = d;
+} catch (e) {}
+const saveDiagrams = () => { try { localStorage.setItem('inkhand.diagrams', JSON.stringify(DIAGRAMS)); return true; } catch (e) { return false; } };
 
 // ---------- helpers ----------
 function rngOf(seed) {
@@ -243,7 +251,7 @@ function layout() {
   const fk = fontKey().k, fs = S.size * fk;
   const pages = [];
   let cur, row;
-  const newPage = () => { cur = { lines: [], tables: [] }; pages.push(cur); row = 0; };
+  const newPage = () => { cur = { lines: [], tables: [], figures: [] }; pages.push(cur); row = 0; };
   const ensure = () => { if (row >= g.rows.length) newPage(); };
   newPage();
 
@@ -318,6 +326,13 @@ function layout() {
   const paras = normText(S.text).split('\n');
   for (let li = 0; li < paras.length; li++) {
     const raw = paras[li];
+    const dm = /^\[diagram:(\d+)\]$/.exec(raw.trim()), dg = dm && DIAGRAMS[dm[1]];
+    if (dg) {
+      // Penroom's sizing in its 794-unit sheet: at most the text width, 420 units tall, or 2x the traced size.
+      const k = W / 794, full = g.right - g.left, sc = Math.min(full / dg.width, 420 * k / dg.height, 2 * k), need = Math.ceil(dg.height * sc / g.P + .3);
+      if (row && row + need > g.rows.length) newPage();
+      cur.figures.push({ id: dm[1], row, x: g.left + (full - dg.width * sc) / 2, sc }); row += need; continue;
+    }
     if (isRow(raw)) {
       const rows = [];
       for (; li < paras.length && isRow(paras[li]); li++) if (!/^[\s|:-]+$/.test(paras[li])) rows.push(cellsOf(paras[li])); // skip "---|---" rules
@@ -564,6 +579,14 @@ function drawInk(ctx, page, pi, g, q) {
       ctx.bezierCurveTo(x1 + (x2 - x1) * .3, yb + 2 + gauss(r2), x1 + (x2 - x1) * .7, yb - 1.5 + gauss(r2), x2, yb + 1 + gauss(r2));
       ctx.stroke(); ctx.restore();
     }
+  }
+
+  // diagrams: traced outlines filled in ink, gently warped by the line-variation slider
+  for (const f of page.figures || []) {
+    const dg = DIAGRAMS[f.id]; if (!dg) continue;
+    const top = g.rows[f.row] - g.P * .78, wob = S.diagramWobble / 100 * W / 794, ph = +f.id % 17 + S.seed % 19;
+    const d = contourPath(dg.loops, (a, b) => [f.x + a * f.sc + wob * (Math.sin(b / 18 + ph) + .5 * Math.sin(a / 24)), top + b * f.sc + wob * (Math.sin(a / 19 + ph) + .5 * Math.sin(b / 16))], wob ? 14 : Infinity);
+    ctx.save(); ctx.fillStyle = color; ctx.globalAlpha = ink.alpha * S.opacity; ctx.fill(new Path2D(d), 'evenodd'); ctx.restore();
   }
 
   // table rules: one slightly bowed pen line per border
@@ -886,9 +909,20 @@ function field(c) {
     const t = document.createElement('textarea'); t.value = S.text; t.spellcheck = false;
     t.oninput = () => set(t.value); wrap.appendChild(t); bound[id] = (v) => (t.value = v);
     const row = document.createElement('div'); row.className = 'row2';
-    row.innerHTML = '<button class="mini" id="btnSample">Insert sample</button><button class="mini" id="btnClear">Clear</button><button class="mini" id="btnBreak" title="Start a new page here">Page break</button><button class="mini" id="btnCorrect" title="Cross out the selected word and write a correction beside it">Correction</button>';
+    row.innerHTML = '<button class="mini" id="btnSample">Insert sample</button><button class="mini" id="btnClear">Clear</button><button class="mini" id="btnBreak" title="Start a new page here">Page break</button><button class="mini" id="btnCorrect" title="Cross out the selected word and write a correction beside it">Correction</button><label class="mini" title="Trace a graph or diagram image into ink">Insert diagram<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><span class="hint" id="diagramStatus" role="status"></span>';
     wrap.appendChild(row);
     row.children[2].onclick = () => { const a = t.selectionStart, nl = a && t.value[a - 1] !== '\n' ? '\n' : ''; t.setRangeText(nl + '[page break]\n', a, t.selectionEnd, 'end'); set(t.value); t.focus(); };
+    row.querySelector('input[type=file]').onchange = async (e) => {
+      const file = e.target.files[0], st = row.querySelector('#diagramStatus'); if (!file) return;
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image(); img.src = url; await img.decode();
+        const id = String(Date.now()); DIAGRAMS[id] = traceInk(img, [0, 0, img.naturalWidth, img.naturalHeight], 640);
+        st.textContent = saveDiagrams() ? 'Diagram inserted.' : 'Diagram inserted for this session (browser storage is full).';
+        const a = t.selectionStart, nl = a && t.value[a - 1] !== '\n' ? '\n' : ''; t.setRangeText(`${nl}[diagram:${id}]\n`, a, t.selectionEnd, 'end'); set(t.value);
+      } catch (err) { st.textContent = err.message || 'Could not read this image.'; }
+      finally { URL.revokeObjectURL(url); e.target.value = ''; }
+    };
     row.children[3].onclick = () => { const a = t.selectionStart, wrong = t.value.slice(a, t.selectionEnd) || 'wrong'; t.setRangeText(`[[${wrong}=>correction]]`, a, t.selectionEnd, 'end'); set(t.value); t.focus(); t.setSelectionRange(a + wrong.length + 4, a + wrong.length + 14); };
     row.children[0].onclick = () => { t.value = DEFAULTS.text; set(t.value); };
     row.children[1].onclick = () => { t.value = ''; set(''); t.focus(); };
