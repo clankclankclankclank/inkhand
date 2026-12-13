@@ -50,6 +50,8 @@ Ballpoint, gel, fountain pen (with ink pooling), HB pencil and felt-tip — with
 ### Paper
 College, narrow and wide ruled, yellow legal pad, graph, dot grid and plain; margins, punch holes, page numbers, header fields (name, subject, date, title), paper tones, fold creases, wrinkles, stains and worn edges.
 
+- **Assignment paper (photo)** and a **bordered assignment** sheet from Penroom: pages alternate between two photographed sheets, or sit inside a printed border with a Page No. line.
+
 ### Capture look
 Clean **scan** or skewed **phone photo** mode with perspective, shadows, lighting, glare, sensor noise, dust and JPEG artefacts.
 

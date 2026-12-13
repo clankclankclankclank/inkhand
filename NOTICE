@@ -5,5 +5,7 @@ reference-hands.js, ref-extra.js, notebook-hand.js and trace.js come from Penroo
 (https://github.com/dokja-5149/hand-written-) by dokja-5149 and are used with
 the author's permission. They include alphabets traced from real handwriting
 (including Arpit's notebook) and are not covered by Inkhand's MIT license.
+penroom/paper-1.jpg and paper-2.jpg are Penroom's text-cleared photographs of
+real assignment sheets, used on the same terms.
 lettering.js also contains Hershey font data under the Hershey fonts' own terms,
 reproduced at the top of that file.

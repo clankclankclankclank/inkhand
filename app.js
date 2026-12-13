@@ -32,6 +32,9 @@ const PAPERS = {
   dotted:  { label: 'Dot grid', pitch: 40, lines: 'dots', margin: 'none' },
   plain:   { label: 'Plain (unruled)', pitch: 54, lines: 'none', margin: 'none' },
   // Penroom's bordered assignment sheet, without the university emblem printed on the original.
+  // Text-cleared photos of real assignment sheets from Penroom; pages alternate between the two.
+  // shortcut: Penroom's per-photo camera geometry and crease relief are not ported; Inkhand's own phone-photo look applies instead.
+  photo:   { label: 'Assignment paper (photo)', pitch: 54, lines: 'none', margin: 'none', photos: ['penroom/paper-1.jpg', 'penroom/paper-2.jpg'], layout: { holes: false } },
   bordered: { label: 'Bordered assignment', pitch: 54, lines: 'none', margin: 'none', border: true, layout: { marginL: 140, marginR: 140, topBand: 170 } },
 };
 const TONES = { white: '#fcfcfa', cream: '#f6f0e1', yellow: '#f6eea0', recycled: '#ece9e1' };
@@ -389,20 +392,24 @@ function layout() {
 }
 
 // ---------- drawing ----------
-function drawPaper(ctx, g, q) {
+function drawPaper(ctx, g, q, pi = 0) {
   tiles();
   const P = PAPERS[S.paper], tone = P.tone && S.tone === 'white' ? TONES[P.tone] : TONES[S.tone];
   ctx.save(); ctx.scale(q, q);
   ctx.fillStyle = tone; ctx.fillRect(0, 0, W, H);
-  // fibres / noise
-  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .55;
-  ctx.fillStyle = ctx.createPattern(noiseTile, 'repeat'); ctx.fillRect(0, 0, W, H);
-  const r = rngOf(S.seed + 5);
-  ctx.globalAlpha = 1;
-  for (let i = 0; i < 7; i++) {
-    const x = r() * W, y = r() * H, rad = 250 + r() * 450, gr = ctx.createRadialGradient(x, y, 0, x, y, rad);
-    gr.addColorStop(0, 'rgba(150,130,90,.06)'); gr.addColorStop(1, 'rgba(150,130,90,0)');
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  const photo = P.photos && PHOTOS[P.photos[Math.max(0, pi) % P.photos.length]];
+  // fibres / noise (a photographed sheet already carries its own)
+  if (photo) ctx.drawImage(photo, 0, 0, W, H);
+  else {
+    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .55;
+    ctx.fillStyle = ctx.createPattern(noiseTile, 'repeat'); ctx.fillRect(0, 0, W, H);
+    const r = rngOf(S.seed + 5);
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 7; i++) {
+      const x = r() * W, y = r() * H, rad = 250 + r() * 450, gr = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, 'rgba(150,130,90,.06)'); gr.addColorStop(1, 'rgba(150,130,90,0)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    }
   }
   ctx.globalCompositeOperation = 'source-over';
   const lineCol = S.paper === 'legal' ? 'rgba(80,130,190,.6)' : 'rgba(95,145,205,.55)';
@@ -817,14 +824,16 @@ async function compose(paper, inkc, q, pi) {
 
 // ---------- rendering pipeline ----------
 let LAYOUT = null, token = 0;
+const PHOTOS = {};
 async function ensureFont() {
   try { await document.fonts.load(`40px ${curFam()}`, 'AaBbYyZz0129.,'); } catch (e) {}
+  for (const src of PAPERS[S.paper].photos || []) if (!PHOTOS[src]) { const img = new Image(); img.src = src; try { await img.decode(); PHOTOS[src] = img; } catch (e) {} }
 }
 
 async function renderOne(pi, q) {
   const page = LAYOUT.pages[pi], g = LAYOUT.g;
   const paper = mk(W * q, H * q), inkc = mk(W * q, H * q);
-  drawPaper(paper.getContext('2d'), g, q);
+  drawPaper(paper.getContext('2d'), g, q, pi);
   drawInk(inkc.getContext('2d'), page, pi, g, q);
   return compose(paper, inkc, q, pi);
 }
@@ -978,7 +987,7 @@ function field(c) {
     const box = document.createElement('div'); box.className = 'papers'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', c.label);
     for (const [k, P] of Object.entries(PAPERS)) {
       const b = document.createElement('button'); b.className = 'ptile'; b.dataset.paper = k; b.setAttribute('role', 'radio');
-      const cls = P.lines === 'h' ? 'h' : P.lines === 'grid' ? 'grid' : P.lines === 'dots' ? 'dots' : P.border ? 'border' : '';
+      const cls = P.lines === 'h' ? 'h' : P.lines === 'grid' ? 'grid' : P.lines === 'dots' ? 'dots' : P.border ? 'border' : P.photos ? 'photo' : '';
       b.innerHTML = `<i class="${cls} ${P.tone || ''}" style="--p:${Math.round(P.pitch / 6)}px"></i>${P.label}`;
       b.onclick = () => { S.paper = k; S.pitch = P.pitch; bound.pitch(P.pitch); for (const [lk, lv] of Object.entries(P.layout || {})) { S[lk] = lv; bound[lk](lv); } if (P.tone) { S.tone = P.tone; bound.tone(P.tone); } bound.paper(k); schedule(); };
       box.appendChild(b);
