@@ -694,7 +694,7 @@ function sheetCanvas(bank) {
 
 // ---------- storage ----------
 function toJSON(bank) {
-  const glyphs = {}; for (const ch of Object.keys(bank.glyphs)) glyphs[ch] = bank.glyphs[ch].map((g) => ({ p: g.c.toDataURL('image/png') }));
+  const glyphs = {}; for (const ch of Object.keys(bank.glyphs)) glyphs[ch] = bank.glyphs[ch].map((g) => ({ p: g.c.toDataURL('image/png'), w: g.w }));
   return { v: 1, name: bank.name, space: bank.space, color: bank.color, slant: bank.slant || 0, glyphs };
 }
 async function fromJSON(j) {
@@ -703,7 +703,7 @@ async function fromJSON(j) {
     glyphs[ch] = [];
     for (const g of j.glyphs[ch]) {
       const img = new Image(); img.src = g.p; await img.decode();
-      const c = mk(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0); glyphs[ch].push({ c, w: c.width, score: 0 });
+      const c = mk(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0); glyphs[ch].push({ c, w: g.w || c.width, score: 0 }); // drawn letters keep a 3x canvas, so w is stored
     }
   }
   return { name: j.name, glyphs, space: j.space, color: j.color, slant: j.slant || 0 };

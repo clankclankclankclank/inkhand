@@ -838,7 +838,7 @@ function field(c) {
     return wrap;
   }
   if (c.type === 'builder') {
-    wrap.innerHTML = '<button class="addhand">+ Add your handwriting</button><div class="hint">Upload a handwritten PDF, scan or photo. Inkhand reads it automatically and turns your letters into your own font.</div>';
+    wrap.innerHTML = '<button class="addhand">+ Add your handwriting</button><div class="padbtns"><button class="padbtn" data-pad="free">✎ Draw a character</button><button class="padbtn" data-pad="alphabet">✎ Draw alphabet A–Z and a–z</button></div><div class="hint">Upload a handwritten PDF, scan or photo. Inkhand reads it automatically and turns your letters into your own font.</div>';
     return wrap;
   }
   if (c.type === 'upload') {
