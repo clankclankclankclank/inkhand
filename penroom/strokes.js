@@ -23,13 +23,17 @@ const PENROOM_HANDS = {
 function penroomGlyph(FB, advance, d, opts = {}) {
   const s = FB.EM / 1000, w = Math.max(1, Math.round((advance + 55) * s));
   // Drawn at 3x: Inkhand scales the canvas into a w × BAND box, so extra pixels only add sharpness.
-  const c = document.createElement('canvas'); c.width = w * 3; c.height = FB.BAND * 3;
-  const x = c.getContext('2d');
-  x.scale(3, 3); x.translate(0, FB.BASEY); x.scale(s * (opts.scale || 1), -s);
-  const p = new Path2D(d);
-  if (opts.outline) { x.fillStyle = '#000'; x.fill(p, 'evenodd'); }
-  else { x.strokeStyle = '#000'; x.lineWidth = opts.weight || 52; x.lineCap = x.lineJoin = 'round'; x.stroke(p); }
-  return { c, w, score: 0 };
+  // Drawn lazily: ~1,200 built-in glyphs at 3x would hold ~400 MB of canvas if made up front.
+  const draw = () => {
+    const c = document.createElement('canvas'); c.width = w * 3; c.height = FB.BAND * 3;
+    const x = c.getContext('2d');
+    x.scale(3, 3); x.translate(0, FB.BASEY); x.scale(s * (opts.scale || 1), -s);
+    const p = new Path2D(d);
+    if (opts.outline) { x.fillStyle = '#000'; x.fill(p, 'evenodd'); }
+    else { x.strokeStyle = '#000'; x.lineWidth = opts.weight || 52; x.lineCap = x.lineJoin = 'round'; x.stroke(p); }
+    return c;
+  };
+  return { w, score: 0, get c() { return this._c || (this._c = draw()); } };
 }
 
 function penroomBanks(FB) {
