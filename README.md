@@ -34,6 +34,7 @@ Most "text to handwriting" tools just print a font on lined paper. Inkhand simul
 - **Build a font from your own handwriting**: upload a PDF, scan or photo and Inkhand reads it with an in-browser TrOCR model, cuts out each letter and stores a multi-variant glyph bank. Export/import as `.inkfont`.
 - **Draw your own letters** with a mouse, finger or stylus, one character at a time or with a guided A–Z / a–z trainer. Save several versions of a letter for variety; drawn letters become a normal font you can export as `.inkfont`.
 - Per-letter shape variation, baseline wobble, letter rotation and size jitter, uneven word gaps, line drift and tilt.
+- **Writing pace** slider from neat to hurried: squeezed words, looser baseline, uneven letter heights.
 - **Hand fatigue** (gets messier down the page), crossed-out words and caret insertions (`^`).
 
 - **Traced real-hand alphabets** from Penroom: Arpit’s notebook (plus Compact and Slanted), SE field notes, SE assignment print, Assignment small caps, Letter cursive, Storybook hand, Margin print, Drafting notes, Notebook print, Flowing cursive and Journal hand. Every pen, paper and realism setting applies to them.

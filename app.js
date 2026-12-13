@@ -58,7 +58,7 @@ In conclusion, photosynthesis is essential to maintaining the balance of gases i
   marginLine: true, holes: true, indent: true, pageNo: 'top',
   hName: '', hRoll: '', hSubject: '', hDate: '', hTitle: '',
   mode: 'scan', camTilt: .4, shadow: .25, light: .2, grain: .35, blur: .3, contrast: 1.04, bright: 1, warmth: .06,
-  glyphVar: .55, fatigue: .4, inserts: 1, bleed: .35, smudge: .25,
+  glyphVar: .55, fatigue: .4, pace: 0, inserts: 1, bleed: .35, smudge: .25,
   folds: .35, wrinkles: .35, stains: 0, edge: .3,
   persp: .3, noise: .4, dust: .4, glare: .2, jpeg: .82,
   quality: 1, seed: 7,
@@ -91,6 +91,7 @@ const CONTROLS = [
   { tab: 'realism', g: 'Realism pack', open: true, items: [
     { type: 'hint', html: 'What separates a real page from a font render: no two letters identical, tiring hand, ink show-through, smudges, folds and scanner flaws.' },
     { id: 'glyphVar', label: 'Per-letter shape variation', min: 0, max: 1, step: .05 },
+    { id: 'pace', label: 'Writing pace (neat → hurried)', min: 0, max: 100, step: 1 },
     { id: 'fatigue', label: 'Hand fatigue (messier down the page)', min: 0, max: 1, step: .05 },
     { id: 'inserts', label: 'Caret insertions (^ added words) %', min: 0, max: 6, step: .5 },
     { id: 'bleed', label: 'Ink show-through from back of page', min: 0, max: 1, step: .05 },
@@ -154,7 +155,7 @@ const PRESETS = {
   'Invitation': {font:'Homemade Apple',size:48,paper:'plain',marginLine:false,holes:false,pageNo:'none',pen:'gel',mistakes:0,inserts:0,folds:0,wrinkles:0,mode:'scan'},
   'Neat': { font: 'Cedarville Cursive', size: 44, wobble: .6, rot: .7, sizeJ: 2, wordJ: .1, drift: 1, tilt: .05, pressure: .12, mistakes: 0, pen: 'gel', slant: 4 },
   'Everyday': { font: 'Caveat', size: 42, wobble: 1.3, rot: 1.6, sizeJ: 5, wordJ: .3, drift: 2, tilt: .18, pressure: .25, mistakes: 2, pen: 'ballpoint', slant: 3 },
-  'Rushed': { font: 'Reenie Beanie', size: 44, wobble: 2.6, rot: 3.2, sizeJ: 11, wordJ: .6, drift: 5, tilt: .4, pressure: .45, mistakes: 6, pen: 'ballpoint', slant: 9, wordGap: .8 },
+  'Rushed': { font: 'Reenie Beanie', size: 44, pace: 55, wobble: 2.6, rot: 3.2, sizeJ: 11, wordJ: .6, drift: 5, tilt: .4, pressure: .45, mistakes: 6, pen: 'ballpoint', slant: 9, wordGap: .8 },
   'Classroom': { font: 'Kalam', size: 40, wobble: 1.8, rot: 2.2, sizeJ: 7, wordJ: .4, drift: 3, tilt: .25, pressure: .35, mistakes: 4, pen: 'ballpoint', slant: 6, paper: 'wide', pitch: 62 },
   'Phone photo': { font: 'Caveat', size: 42, wobble: 1.5, rot: 1.9, sizeJ: 6, wordJ: .35, drift: 2.6, tilt: .22, pressure: .32, mistakes: 3, pen: 'ballpoint', slant: 4, glyphVar: .7, fatigue: .6, inserts: 1.5, bleed: .45, smudge: .3, folds: .5, wrinkles: .5, edge: .4, stains: .0, mode: 'photo', persp: .35, noise: .5, dust: .5, glare: .25, jpeg: .78, blur: .45, light: .35, shadow: .3, grain: .45 },
   'Pencil notes': { font: 'Shadows Into Light', size: 44, wobble: 1.4, rot: 1.8, sizeJ: 6, wordJ: .3, drift: 2.5, tilt: .2, pressure: .4, mistakes: 3, pen: 'pencil', color: '#4b4b52', slant: 2 },
@@ -203,6 +204,9 @@ function tinted(gl, color) {
   gl._tc = c; gl._tcol = color; return c;
 }
 const fontKey = () => FONTS[S.font] || { k: 1 };
+// Writing pace (from Penroom): hurried writing squeezes letters together and loosens every jitter.
+const LS = () => S.letterSpacing - (S.pace || 0) / 100 * S.size * .08;
+const paceM = () => 1 + (S.pace || 0) / 100 * 1.4;
 const normText = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/\t/g, '  ');
 
 let noiseTile, grainTile;
@@ -246,12 +250,12 @@ function layout() {
   const bank0 = bankNow(), EM0 = window.FB.EM;
   const measure = (t, size) => {
     if (window.InkText.complex(t)) { m.font = `${size}px ${curFam()}, sans-serif`; return m.measureText(t).width; }
-    if (!bank0) { m.font = `${size}px ${curFam()}`; return m.measureText(t).width + S.letterSpacing * t.length; }
+    if (!bank0) { m.font = `${size}px ${curFam()}`; return m.measureText(t).width + LS() * t.length; }
     let wsum = 0; const sc = size / EM0;
     for (const ch of t) {
       if (ch === ' ') wsum += bank0.space * sc;
       else { const gf = glyphFor(bank0, ch); if (gf) wsum += gf.avg * gf.sc * sc; else { m.font = `${size * FB_SCALE}px ${curFam()}`; wsum += m.measureText(ch).width; } }
-      wsum += S.letterSpacing;
+      wsum += LS();
     }
     return wsum;
   };
@@ -426,13 +430,13 @@ function drawInk(ctx, page, pi, g, q) {
   for (const line of page.lines) {
     const r2 = rngOf(S.seed * 131 + pi * 977 + line.row * 31 + 7);
     const lineY = g.rows[line.row];
-    const slope = gauss(r2) * S.tilt * Math.PI / 180 * .5;
-    const baseY = lineY - 3 + gauss(r2) * S.drift * .35;
+    const pm = paceM(), slope = gauss(r2) * S.tilt * pm * Math.PI / 180 * .5;
+    const baseY = lineY - 3 + gauss(r2) * S.drift * pm * .35;
     const startX = line.x0 + gauss(r2) * S.drift * .6;
     const fm = S.fatigue * (line.row / Math.max(1, g.rows.length));
-    const wobM = 1 + fm * 1.6, rotM = 1 + fm * 1.2, lineA = 1 - S.pressure * .45 * Math.abs(gauss(r2)) * .5;
+    const wobM = (1 + fm * 1.6) * pm, rotM = (1 + fm * 1.2) * pm, lineA = 1 - S.pressure * .45 * Math.abs(gauss(r2)) * .5;
     const size = line.size * (1 + fm * .05);
-    const sizeFor = () => size * (1 + gauss(r2) * S.sizeJ / 100 * .6);
+    const sizeFor = () => size * (1 + gauss(r2) * S.sizeJ * pm / 100 * .6);
     ctx.font = `${size}px ${curFam()}`;
 
     if (line.bullet) {
@@ -445,7 +449,7 @@ function drawInk(ctx, page, pi, g, q) {
 
     for (const it of line.items) {
       const wdy = gauss(r2) * S.wobble * wobM * .6, wrot = gauss(r2) * S.rot * rotM * .5 * Math.PI / 180;
-      const wsc = 1 + gauss(r2) * S.sizeJ / 100 * .5, wa = 1 - Math.abs(gauss(r2)) * S.pressure * .12;
+      const wsc = 1 + gauss(r2) * S.sizeJ * pm / 100 * .5, wa = 1 - Math.abs(gauss(r2)) * S.pressure * .12;
       const ix = startX + it.x;
       const sy = (x) => baseY + (x - line.x0) * Math.tan(slope);
       // Keep complex-script clusters together for browser shaping and fallback fonts.
@@ -463,9 +467,9 @@ function drawInk(ctx, page, pi, g, q) {
         let adv, gl = null, gsc = 1;
         if (bank) {
           const gf = glyphFor(bank, ch);
-          if (gf) { gl = pickVariant(gf.list, ch, r2, lastPick); gsc = gf.sc; adv = bx; bx += gl.w * gsc * size / EM + S.letterSpacing; }
-          else { adv = bx; bx += ctx.measureText(ch).width + S.letterSpacing; }
-        } else adv = ctx.measureText(it.t.slice(0, i)).width + S.letterSpacing * i;
+          if (gf) { gl = pickVariant(gf.list, ch, r2, lastPick); gsc = gf.sc; adv = bx; bx += gl.w * gsc * size / EM + LS(); }
+          else { adv = bx; bx += ctx.measureText(ch).width + LS(); }
+        } else adv = ctx.measureText(it.t.slice(0, i)).width + LS() * i;
         gx = ix + adv;
         const cs = sizeFor() * wsc;
         const dy = wdy + gauss(r2) * S.wobble * wobM * .5 + Math.sin(gx * .02 + pi) * S.wobble * wobM * .25;
