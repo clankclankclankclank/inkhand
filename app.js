@@ -65,7 +65,7 @@ In conclusion, photosynthesis is essential to maintaining the balance of gases i
 const CONTROLS = [
   { tab: 'text', g: 'Text', open: true, items: [
     { id: 'text', type: 'textarea' },
-    { type: 'hint', html: 'Tip: <b># Heading</b> is centred &amp; underlined, <b>- item</b> makes bullets, blank lines keep paragraph gaps. Your own handwriting can be added under <b>Writing</b>.' },
+    { type: 'hint', html: 'Tip: <b># Heading</b> is centred &amp; underlined, <b>[[teh=&gt;the]]</b> crosses out a word and writes the fix, <b>[page break]</b> starts a new page, <b>- item</b> makes bullets, blank lines keep paragraph gaps. Your own handwriting can be added under <b>Writing</b>.' },
   ]},
   { tab: 'writing', g: 'Handwriting', open: true, items: [
     { id: 'font', type: 'font', label: 'Handwriting style' },
@@ -276,6 +276,7 @@ function layout() {
 
   const paras = normText(S.text).split('\n');
   for (const raw of paras) {
+    if (window.InkText.isPageBreak(raw)) { if (cur.lines.length || row) newPage(); continue; }
     if (!raw.trim()) { row++; if (row > g.rows.length) { newPage(); } continue; }
     let size = fs, indent = 0, hang = 0, kind = 'p', body = raw.trim(), bullet = null, center = false, underline = false;
     let mm;
@@ -284,7 +285,7 @@ function layout() {
     else if ((mm = body.match(/^(\d+[.)])\s+(.*)$/))) { bullet = mm[1]; body = mm[2]; indent = fs * 1.35; hang = indent; }
     else if (S.indent) indent = fs * 1.6;
 
-    const words = window.InkText.tokens(body), rtlLine = window.InkText.rtl(body);
+    const marks = window.InkText.marked(body), words = marks.map((w) => w.t), rtlLine = window.InkText.rtl(body);
     let items = [], x = indent, first = true, lineIdx = 0;
     const flush = (isLast) => {
       ensure();
@@ -306,6 +307,7 @@ function layout() {
     for (let wi = 0; wi < words.length; wi++) {
       const word = words[wi];
       if (S.inserts > 0 && wi > 0 && kind === 'p' && items.length && !items[items.length - 1].strike && !items[items.length - 1].ins && /^[a-z]{2,8}$/.test(word) && r() < S.inserts / 100) { items[items.length - 1].ins = word; continue; }
+      if (marks[wi].strike) { const w = measure(word, size), sw = items.length ? spaceW() : 0; if (items.length && x + sw + w > g.right - g.left) flush(); const nx = items.length ? x + sw : x; items.push({ t: word, x: nx, w, strike: true, ins: null }); x = nx + w; continue; }
       const seq = [{ t: word }];
       if (S.mistakes > 0 && wi > 0 && kind === 'p' && /[a-z]{4,}/i.test(word) && r() < S.mistakes / 100) seq.unshift({ t: mangle(word.replace(/[^\w]/g, '') || word, r), strike: true });
       for (const it of seq) {
@@ -817,8 +819,10 @@ function field(c) {
     const t = document.createElement('textarea'); t.value = S.text; t.spellcheck = false;
     t.oninput = () => set(t.value); wrap.appendChild(t); bound[id] = (v) => (t.value = v);
     const row = document.createElement('div'); row.className = 'row2';
-    row.innerHTML = '<button class="mini" id="btnSample">Insert sample</button><button class="mini" id="btnClear">Clear</button>';
+    row.innerHTML = '<button class="mini" id="btnSample">Insert sample</button><button class="mini" id="btnClear">Clear</button><button class="mini" id="btnBreak" title="Start a new page here">Page break</button><button class="mini" id="btnCorrect" title="Cross out the selected word and write a correction beside it">Correction</button>';
     wrap.appendChild(row);
+    row.children[2].onclick = () => { const a = t.selectionStart, nl = a && t.value[a - 1] !== '\n' ? '\n' : ''; t.setRangeText(nl + '[page break]\n', a, t.selectionEnd, 'end'); set(t.value); t.focus(); };
+    row.children[3].onclick = () => { const a = t.selectionStart, wrong = t.value.slice(a, t.selectionEnd) || 'wrong'; t.setRangeText(`[[${wrong}=>correction]]`, a, t.selectionEnd, 'end'); set(t.value); t.focus(); t.setSelectionRange(a + wrong.length + 4, a + wrong.length + 14); };
     row.children[0].onclick = () => { t.value = DEFAULTS.text; set(t.value); };
     row.children[1].onclick = () => { t.value = ''; set(''); t.focus(); };
     return wrap;
