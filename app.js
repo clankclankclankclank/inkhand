@@ -867,6 +867,7 @@ async function render() {
     await new Promise((r) => setTimeout(r, 0));
     if (my !== token) return;
     const out = await renderOne(i, 1);
+    if (my !== token) return;
     const cv = pagesEl.children[i].querySelector('canvas');
     cv.width = W; cv.height = H;
     cv.getContext('2d').drawImage(out, 0, 0);
