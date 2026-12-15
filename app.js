@@ -891,6 +891,7 @@ const reportExportError = error => { statusEl.textContent = error.message || 'Ex
 async function exportPng(i) {
   statusEl.textContent = 'Rendering PNG…';
   await ensureFont(); LAYOUT = layout();
+  if (!LAYOUT.pages[i]) throw new Error('That page no longer exists. Choose a current page.');
   const cv = await renderOne(i, +S.quality);
   dl(await toBlob(cv, 'image/png'), `inkhand-page-${i + 1}.png`);
   statusEl.textContent = 'Saved.';
