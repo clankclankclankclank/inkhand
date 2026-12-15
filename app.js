@@ -858,6 +858,7 @@ function applyZoom() {
 async function render() {
   const my = ++token;
   statusEl.textContent = 'Writing…'; pagesEl.classList.add('busy');
+  try {
   await ensureFont();
   if (my !== token) return;
   LAYOUT = layout();
@@ -875,6 +876,11 @@ async function render() {
   pagesEl.classList.remove('busy');
   const words = (S.text.match(/\S+/g) || []).length;
   statusEl.textContent = `${n} page${n > 1 ? 's' : ''} · ${words} words · A4`;
+  } catch (error) {
+    if (my === token) statusEl.textContent = error.message || 'Preview rendering failed.';
+  } finally {
+    if (my === token) pagesEl.classList.remove('busy');
+  }
 }
 let timer; const schedule = () => { save(); updateSample(); clearTimeout(timer); timer = setTimeout(render, 140); };
 
