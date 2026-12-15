@@ -168,6 +168,10 @@ const PRESETS = {
 // ---------- state ----------
 let S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem('inkhand.v1') || localStorage.getItem('scribe.v1') || '{}')); } catch (e) {}
+if (!Object.hasOwn(PAPERS, S.paper)) S.paper = DEFAULTS.paper;
+if (!Object.hasOwn(INKS, S.pen)) S.pen = DEFAULTS.pen;
+if (!Object.hasOwn(TONES, S.tone)) S.tone = DEFAULTS.tone;
+if (typeof S.text !== 'string') S.text = DEFAULTS.text;
 const save = () => { try { localStorage.setItem('inkhand.v1', JSON.stringify(S)); } catch (e) {} };
 // Traced diagrams ({width, height, loops} from Penroom's traceInk) live apart from S so settings stay small.
 const DIAGRAMS = {};
