@@ -844,7 +844,7 @@ function ensurePageEls(n) {
     const i = pagesEl.children.length;
     const wrap = document.createElement('div'); wrap.className = 'pg';
     wrap.innerHTML = `<span class="no">Page ${i + 1}</span><button class="mini dl">PNG</button><canvas width="${W}" height="${H}"></canvas>`;
-    wrap.querySelector('.dl').onclick = () => exportPng(i);
+    wrap.querySelector('.dl').onclick = () => exportPng(i).catch(reportExportError);
     pagesEl.appendChild(wrap);
   }
   while (pagesEl.children.length > n) pagesEl.lastChild.remove();
@@ -887,6 +887,7 @@ let timer; const schedule = () => { save(); updateSample(); clearTimeout(timer);
 // ---------- export ----------
 const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 const toBlob = (cv, type, qual) => new Promise((resolve, reject) => cv.toBlob(blob => blob ? resolve(blob) : reject(new Error('Canvas export failed')), type, qual));
+const reportExportError = error => { statusEl.textContent = error.message || 'Export failed.'; };
 async function exportPng(i) {
   statusEl.textContent = 'Rendering PNG…';
   await ensureFont(); LAYOUT = layout();
@@ -1124,9 +1125,9 @@ function unregisterBank(name) {
 }
 window.Inkhand = { registerBank, unregisterBank, banks: () => Object.keys(BANKS).filter((n) => !BANKS[n].builtin), getBank: (n) => BANKS[n], useFont: (n) => { S.font = n; bound.font(n); const b = BANKS[n]; if (b && b.slant != null) { S.slant = clamp(Math.round(b.slant), -15, 30); bound.slant(S.slant); } schedule(); } };
 document.getElementById('btnShuffle').onclick = shuffle;
-document.getElementById('btnPng').onclick = () => exportPng(0);
-document.getElementById('btnAllPng').onclick = exportAllPng;
-document.getElementById('btnPdf').onclick = exportPdf;
+document.getElementById('btnPng').onclick = () => exportPng(0).catch(reportExportError);
+document.getElementById('btnAllPng').onclick = () => exportAllPng().catch(reportExportError);
+document.getElementById('btnPdf').onclick = () => exportPdf().catch(reportExportError);
 document.getElementById('btnDiagnostics').onclick=()=>{
  const bank=bankNow(), chars=[...new Set(Array.from(S.text).filter(c=>!/^\s$/u.test(c)))],missing=bank?chars.filter(c=>!glyphFor(bank,c)):[];
  document.getElementById('fontDiagnostics').textContent=(bank?'Custom glyph coverage: '+(chars.length-missing.length)+' / '+chars.length+' unique characters. Fallback: '+(missing.slice(0,50).join(' ')||'none'):'Built-in font: browser fallback used where necessary.')+' Complex-script text is drawn in shaped word runs; mixed-direction layout remains approximate.';
