@@ -148,3 +148,13 @@ input[type=file]{font-size:12px;color:var(--mute);max-width:100%}
 .fb-item{display:flex;gap:6px;align-items:center;margin:6px 0}.fb-item span{flex:1}
 .fb-body hr{border:0;border-top:1px solid var(--line);width:100%}
 .fb-pg{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}.fb-pg select{width:auto}
+#documents {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+#documentList {width:auto;max-width:min(100%,260px)}
+#documents .addhand {width:auto;margin:0 0 0 auto}
+.alphabet {background:var(--soft);border:1px solid var(--soft-line);border-radius:12px;padding:16px}
+.alphabet code {display:block;letter-spacing:.32em;line-height:1.8;color:var(--accent);font-size:16px}
+.alphabet p {font-size:13px;margin:8px 0}
+.alphabet summary {cursor:pointer;font-size:13px}
+#fbFiles {max-width:100%}
+.fb-body {grid-template-columns:minmax(0,1fr)}
+#docState {overflow-wrap:anywhere}

@@ -14,13 +14,21 @@ function html() {
   return `<div class="fb-card">
   <div class="fb-head"><b>Build a font from your handwriting</b><button class="mini" data-x>✕ Close</button></div>
   <div class="fb-body">
-    <p class="hint" style="margin:0">Upload a PDF, scan or photo of your handwriting — that's it. Inkhand reads the page, cuts out every letter and turns them into your own font. No typing needed.</p>
+    <section class="alphabet">
+      <strong>Quick scan · alphabet photo</strong>
+      <p>Write these rows on plain paper with a dark pen. Leave a clear gap between letters and extra space between rows. Photograph from directly above.</p>
+      <code>ABCDEFGHIJKLM<br>NOPQRSTUVWXYZ<br>abcdefghijklm<br>nopqrstuvwxyz<br>0123456789</code>
+      <p>Use capitals only for a small-caps hand, both alphabets for mixed case, or all five rows for numbers too. Choose one photo below. Letters are matched in order, entirely on this device.</p>
+      <details><summary>Different order or repeated letters?</summary>
+        <input type="text" id="fbOrder" placeholder="Enter the exact letters and digits in photo order" aria-label="Custom letter order">
+      </details>
+    </section>
     <div class="fb-row"><input type="file" id="fbFiles" accept=".pdf,image/*" multiple>
       <label class="fb-pg">Pages to use
         <select id="fbPages"><option value="1">First page</option><option value="2" selected>First 2 pages</option><option value="3">First 3</option><option value="5">First 5</option><option value="10">First 10</option></select></label></div>
-    <div class="fb-row"><input type="text" id="fbName" placeholder="Font name" value="My handwriting"><button class="btn primary" id="fbBuild">Build font automatically</button></div>
-    <div class="hint">First use downloads a ~60&nbsp;MB handwriting reader to your browser (cached afterwards). Your pages are never uploaded. Reading takes about a minute per page.</div>
-    <div class="fb-log" id="fbLog"></div><button type="button" class="mini" id="fbClear">Clear sample and extracted preview</button><p class="hint">Only use handwriting you own or have permission to use. Do not upload signatures or sensitive documents. Clearing a sample does not remove already saved fonts.</p>
+    <div class="fb-row"><input type="text" id="fbName" placeholder="Font name" value="My handwriting"><button class="btn primary" id="fbAlphabet">Scan alphabet</button><button class="mini" id="fbBuild">Read freehand page</button></div>
+    <div class="hint">Freehand mode accepts photos or PDFs. First use downloads a ~60&nbsp;MB handwriting reader to your browser (cached afterwards). Your pages are never uploaded. Reading takes about a minute per page.</div>
+    <div class="fb-log" role="status" id="fbLog"></div><button type="button" class="mini" id="fbClear">Clear sample and extracted preview</button><p class="hint">Only use handwriting you own or have permission to use. Do not upload signatures or sensitive documents. Clearing a sample does not remove already saved fonts.</p>
     <div id="fbResult" hidden>
       <div class="fb-stats" id="fbStats"></div>
       <canvas id="fbPrev"></canvas>
@@ -63,16 +71,17 @@ function download(bank) {
 function showResult(bank) {
   built = bank;
   $('#fbResult').hidden = false;
-  const miss = window.FB.missing(bank), n = Object.values(bank.glyphs).reduce((a, l) => a + l.length, 0), st = bank.stats;
-  $('#fbStats').innerHTML = `<b>${n}</b> letter samples across <b>${Object.keys(bank.glyphs).length}</b> characters · matched <b>${st.matched}/${st.words}</b> words (${Math.round(st.matchRate * 100)}%)` +
+  const miss = window.FB.missing(bank).filter(ch=>!bank.smallCaps || !/[a-z]/.test(ch)), n = Object.values(bank.glyphs).reduce((a, l) => a + l.length, 0), st = bank.stats;
+  $('#fbStats').innerHTML = `<b>${n}</b> letter samples across <b>${Object.keys(bank.glyphs).length}</b> characters` + (st.alphabet ? " · matched by position. Check each letter before saving." : ` · matched <b>${st.matched}/${st.words}</b> words (${Math.round(st.matchRate * 100)}%)`) +
     (st.matchRate < .5 ? '<div class="warn">Low match: the page was hard to read. Open “Advanced”, correct the recognised text and rebuild, or use a darker, flatter scan.</div>' : (st.auto ? '<div class="hint">Read automatically. Open “Advanced” to correct any misread words and rebuild.</div>' : '')) +
-    (miss.length ? `<div class="warn">Missing: <code>${miss.join(' ')}</code> — these will use the fallback font. Write them in a second sample to add them.</div>` : '<div class="ok">Full coverage.</div>');
+    (miss.length ? `<div class="warn">Missing: <code>${miss.join(' ')}</code> — these will use the fallback font. Include them when rebuilding the font for full coverage.</div>` : '<div class="ok">Full coverage.</div>');
+  if(bank.smallCaps) $('#fbStats').append(' Lowercase text uses smaller copies of your capitals.');
   drawPreview();
   const sh = window.FB.sheetCanvas(bank), c = $('#fbSheet'); c.width = sh.width; c.height = sh.height; c.getContext('2d').drawImage(sh, 0, 0);
 }
 function drawPreview() {
   if (!built) return;
-  const pv = window.FB.previewCanvas(built, ['The quick brown fox jumps over the lazy dog.', 'Pack my box with five dozen liquor jugs 0123456789'], 22, 760), c = $('#fbPrev');
+  const pv = window.FB.previewCanvas(built, built.stats.alphabet ? ['MY ASSIGNMENT', 'The quick brown fox', '0123456789'] : ['The quick brown fox jumps over the lazy dog.', 'Pack my box with five dozen liquor jugs 0123456789'], 22, 760), c = $('#fbPrev');
   c.width = pv.width; c.height = pv.height; c.getContext('2d').drawImage(pv, 0, 0);
 }
 
@@ -80,7 +89,7 @@ async function runBuild(manual) {
   const text = manual ? $('#fbText').value.trim() : '', name = ($('#fbName').value.trim() || 'My handwriting').slice(0, 40);
   if (!files.length) { log('Choose a PDF or photos of your own handwriting first.'); return; }
   if (manual && !text) { log('Type or paste the text first.'); return; }
-  $('#fbBuild').disabled = true; $('#fbManual').disabled = true; $('#fbResult').hidden = true;
+  $('#fbBuild').disabled = true; $('#fbManual').disabled = $('#fbAlphabet').disabled = true; $('#fbResult').hidden = true;
   try {
     const canvases = await window.FB.filesToCanvases(files, log, +$('#fbPages').value);
     if (!canvases.length) throw new Error('Could not read any pages from that file.');
@@ -88,24 +97,43 @@ async function runBuild(manual) {
     if (!manual && bank.recognised) { $('#fbText').value = bank.recognised; }
     log('Done.'); showResult(bank);
   } catch (e) { console.error(e); log('Problem: ' + (e.message || e)); }
-  $('#fbBuild').disabled = false; $('#fbManual').disabled = false;
+  $('#fbBuild').disabled = false; $('#fbManual').disabled = $('#fbAlphabet').disabled = false;
 }
 
 function open() {
   if (!el) {
     el = document.createElement('div'); el.className = 'fb-modal'; el.innerHTML = html(); document.body.appendChild(el);
-    $('#fbClear').onclick=()=>{if($('#fbBuild').disabled){log('Wait for the current build to finish before clearing.');return}files=[];built=null;$('#fbFiles').value='';$('#fbText').value='';$('#fbResult').hidden=true;for(const id of ['fbPrev','fbSheet']){const c=$('#'+id);c.width=1;c.height=1;}log('Sample and unsaved glyph preview cleared.');};
+    $('#fbClear').onclick=()=>{if($('#fbBuild').disabled){log('Wait for the current build to finish before clearing.');return}files=[];built=null;$('#fbOrder').value='';$('#fbFiles').value='';$('#fbText').value='';$('#fbResult').hidden=true;for(const id of ['fbPrev','fbSheet']){const c=$('#'+id);c.width=1;c.height=1;}log('Sample and unsaved glyph preview cleared.');};
     $('[data-x]').onclick = () => (el.hidden = true);
     el.addEventListener('mousedown', (e) => { if (e.target === el) el.hidden = true; });
     $('[data-sugg]').onclick = (e) => { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(SUGGESTED).catch(() => {}); log('Suggested text copied. Write it on paper, upload the scan — no need to paste anything back.'); };
-    $('#fbFiles').onchange = (e) => { files = [...e.target.files]; log(`${files.length} file(s) selected.`); };
+    $('#fbFiles').onchange = (e) => { files = [...e.target.files]; built=null; $('#fbResult').hidden=true; log(`${files.length} file(s) selected.`); };
+    $('#fbAlphabet').onclick = async () => {
+      if(files.length!==1 || !files[0].type.startsWith('image/')) return log('Choose one alphabet photo.');
+      const buttons = ['#fbAlphabet','#fbBuild','#fbManual','#fbFiles'].map($);
+      buttons.forEach(b=>b.disabled=true);
+      $('#fbResult').hidden=true;
+      log('Separating letters…');
+      try {
+        const [photo]=await window.FB.filesToCanvases(files,log,1);
+        const name='Mine: '+($('#fbName').value.trim() || 'My handwriting').slice(0,40);
+        showResult(window.alphabetFont(photo,name,$('#fbOrder').value));
+        log('Scan complete. Check the sheet below.');
+        $('#fbResult').scrollIntoView({block:'nearest'});
+      } catch(err) { log(err.message); }
+      finally { buttons.forEach(b=>b.disabled=false); }
+    };
     $('#fbBuild').onclick = () => runBuild(false);
     $('#fbManual').onclick = () => runBuild(true);
     $('#fbReroll').onclick = drawPreview;
     $('#fbDl').onclick = () => built && download(built);
     $('#fbUse').onclick = async () => {
       if (!built) return;
-      try { await window.FB.save(built); } catch (e) { log('Could not save to this browser (private mode?). The font is still active for this session.'); }
+      if(window.Inkhand.getBank(built.name) && !confirm('Replace '+built.name+' in all documents?')) return;
+      try { await window.FB.save(built); } catch (e) {
+        log('Could not save the font. Download an .inkfont backup before closing.');
+        window.Inkhand.registerBank(built, true); refreshList(); return;
+      }
       window.Inkhand.registerBank(built, true); refreshList(); el.hidden = true;
     };
     $('#fbImp').onchange = async (e) => {
