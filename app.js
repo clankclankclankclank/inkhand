@@ -172,15 +172,13 @@ if (!Object.hasOwn(PAPERS, S.paper)) S.paper = DEFAULTS.paper;
 if (!Object.hasOwn(INKS, S.pen)) S.pen = DEFAULTS.pen;
 if (!Object.hasOwn(TONES, S.tone)) S.tone = DEFAULTS.tone;
 if (typeof S.text !== 'string') S.text = DEFAULTS.text;
-const save = () => { try { localStorage.setItem('inkhand.v1', JSON.stringify(S)); } catch (e) {} };
+let save = () => {};
 // Traced diagrams ({width, height, loops} from Penroom's traceInk) live apart from S so settings stay small.
 const DIAGRAMS = {};
 try {
   for (const [id, d] of Object.entries(JSON.parse(localStorage.getItem('inkhand.diagrams') || '{}')))
     if (/^\d+$/.test(id) && d && d.width > 0 && d.width <= 640 && d.height > 0 && d.height <= 640 && Array.isArray(d.loops) && d.loops.every((l) => Array.isArray(l) && l.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))) DIAGRAMS[id] = d;
 } catch (e) {}
-const saveDiagrams = () => { try { localStorage.setItem('inkhand.diagrams', JSON.stringify(DIAGRAMS)); return true; } catch (e) { return false; } };
-
 // ---------- helpers ----------
 function rngOf(seed) {
   let a = seed >>> 0;
@@ -200,7 +198,7 @@ function glyphFor(bank, ch) {
   if (!list || !list.length) {
     const lo = ch.toLowerCase(), up = ch.toUpperCase();
     if (ch === up && lo !== up && SWAP.includes(lo) && bank.glyphs[lo] && bank.glyphs[lo].length) { list = bank.glyphs[lo]; sc = 1.5; }
-    else if (ch === lo && lo !== up && SWAP.includes(lo) && bank.glyphs[up] && bank.glyphs[up].length) { list = bank.glyphs[up]; sc = .68; }
+    else if (ch === lo && lo !== up && (bank.smallCaps || SWAP.includes(lo)) && bank.glyphs[up] && bank.glyphs[up].length) { list = bank.glyphs[up]; sc = .68; }
     else return null;
   }
   const avg = list.reduce((a, g) => a + g.w, 0) / list.length;
@@ -942,7 +940,7 @@ function field(c) {
         // Forget traces no longer in the text (pruned only on upload, so undoing a deletion still works until then).
         for (const old of Object.keys(DIAGRAMS)) if (!S.text.includes(`[diagram:${old}]`)) delete DIAGRAMS[old];
         const id = String(Date.now()); DIAGRAMS[id] = traceInk(img, [0, 0, img.naturalWidth, img.naturalHeight], 640);
-        st.textContent = saveDiagrams() ? 'Diagram inserted.' : 'Diagram inserted for this session (browser storage is full).';
+        st.textContent = 'Diagram inserted.';
         const a = t.selectionStart, nl = a && t.value[a - 1] !== '\n' ? '\n' : ''; t.setRangeText(`${nl}[diagram:${id}]\n`, a, t.selectionEnd, 'end'); set(t.value);
       } catch (err) { st.textContent = err.message || 'Could not read this image.'; }
       finally { URL.revokeObjectURL(url); e.target.value = ''; }
@@ -1142,6 +1140,11 @@ S.quality = +S.quality;
 bound.quality && bound.quality(S.quality);
 syncAll();
 if (window.PenroomBanks) window.PenroomBanks(window.FB).forEach((b) => registerBank(b, false));
+window.openDesk({settings:S,diagrams:DIAGRAMS,defaults:DEFAULTS,refresh(){
+  syncAll();
+  clearTimeout(timer);
+  render();
+}}).then(persist=>{save=persist;});
 window.FB.loadAll().then((banks) => { banks.forEach((b) => registerBank(b, false)); if (FONTS[S.font]) bound.font(S.font); }).finally(() => render());
 window.__inkhand = { S, render, get layout() { return LAYOUT; } };
 })();

@@ -115,7 +115,7 @@ function autocrop(cv) {
   return out;
 }
 
-function analyzePage(src0) {
+function analyzePage(src0, alphabet = false) {
   const src = autocrop(src0);
   const { cv, angle } = deskew(src);
   const w = cv.width, h = cv.height, ctx = cv.getContext('2d', { willReadFrequently: true });
@@ -163,7 +163,7 @@ function analyzePage(src0) {
       if (!(above && below)) { mask[y * w + x] = 0; removed[y * w + x] = 1; }
     }
   }
-  const colLine = new Uint8Array(w), minRunV = h * .2;
+  const colLine = new Uint8Array(w), minRunV = alphabet ? h : h * .2;
   for (let x = 0; x < w; x++) {
     let run = 0, best = 0;
     for (let y = 0; y < h; y++) { if (rel[y * w + x] >= THigh * .6 && !rowLine[y]) { run++; if (run > best) best = run; } else run = 0; }
@@ -673,9 +673,11 @@ function previewCanvas(bank, lines, xhPx, width) {
     let x = 12; const y = li * lh + 10 + (BASEY * s * .8);
     for (const ch of ln) {
       if (ch === ' ') { x += bank.space * s; continue; }
-      const l = bank.glyphs[ch]; if (!l || !l.length) { x += XH * .6 * s; continue; }
+      const small = bank.smallCaps && /[a-z]/.test(ch);
+      const scale = small ? s * .68 : s;
+      const l = bank.glyphs[small ? ch.toUpperCase() : ch]; if (!l || !l.length) { x += XH * .6 * s; continue; }
       const g = l[Math.floor(Math.random() * l.length)];
-      c.drawImage(tint(g.c, bank.color), x, y - BASEY * s, g.w * s, BAND * s); x += g.w * s;
+      c.drawImage(tint(g.c, bank.color), x, y - BASEY * scale, g.w * scale, BAND * scale); x += g.w * scale;
     }
   });
   return cv;
@@ -695,7 +697,7 @@ function sheetCanvas(bank) {
 // ---------- storage ----------
 function toJSON(bank) {
   const glyphs = {}; for (const ch of Object.keys(bank.glyphs)) glyphs[ch] = bank.glyphs[ch].map((g) => ({ p: g.c.toDataURL('image/png'), w: g.w }));
-  return { v: 1, name: bank.name, space: bank.space, color: bank.color, slant: bank.slant || 0, glyphs };
+  return { v: 1, name: bank.name, smallCaps: !!bank.smallCaps, space: bank.space, color: bank.color, slant: bank.slant || 0, glyphs };
 }
 async function fromJSON(j) {
   const glyphs = {};
@@ -706,7 +708,7 @@ async function fromJSON(j) {
       const c = mk(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0); glyphs[ch].push({ c, w: g.w || c.width, score: 0 }); // drawn letters keep a 3x canvas, so w is stored
     }
   }
-  return { name: j.name, glyphs, space: j.space, color: j.color, slant: j.slant || 0 };
+  return { name: j.name, smallCaps: j.smallCaps === true, glyphs, space: j.space, color: j.color, slant: j.slant || 0 };
 }
 const db = () => new Promise((res, rej) => { const r = indexedDB.open('inkhand-fonts', 1); r.onupgradeneeded = () => r.result.createObjectStore('fonts', { keyPath: 'name' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const tx = (mode, fn) => db().then((d) => new Promise((res, rej) => { const t = d.transaction('fonts', mode), r = fn(t.objectStore('fonts')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));

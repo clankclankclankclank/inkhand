@@ -141,3 +141,27 @@ Inkhand is meant for notes, letters, journals, greeting cards, design mock-ups, 
 - Transformers.js (Apache-2.0) and `trocr-small-handwritten` (MIT)
 
 Started from a private prototype and rebuilt as Inkhand. If this is useful, a ⭐ helps others find it.
+
+## Alphabet photos and saved documents
+
+Choose **Scan handwriting** and write the rows below on plain paper in dark ink.
+Leave space between letters, keep each line level, and photograph the paper from above.
+
+```
+ABCDEFGHIJKLM
+NOPQRSTUVWXYZ
+abcdefghijklm
+nopqrstuvwxyz
+0123456789
+```
+
+Use the first two rows for small caps, four for mixed case, or all five for digits.
+Select one image and press **Scan alphabet**. This uses the order on the sheet.
+Check the labelled preview before saving. Joined letters or extra marks can shift
+the labels. For other sequences enter the exact letters and digits in reading order.
+Repeated letters provide variations. Freehand mode remains available for prose.
+
+Choose **Save & use this font**, open **Text**, and type or paste your work.
+Documents, settings and diagrams autosave in IndexedDB in this browser.
+Use **Copy** before experimenting. Custom fonts are shared across documents.
+Download .inkfont and PDF copies before clearing site storage or changing browsers.
