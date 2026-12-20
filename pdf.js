@@ -21,7 +21,7 @@ window.buildPDF = function (pages) {
     const pg = 3 + i * 3, ct = pg + 1, im = pg + 2;
     obj(pg, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${im} 0 R >> /Font << /F1 ${font} 0 R >> >> /Contents ${ct} 0 R >>`);
     let content = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
-    if(p.text){const lines=String(p.text).split('\n');content+='\nBT /F1 10 Tf 3 Tr';for(let j=0;j<lines.length;j++){if(!lines[j])continue;const text=lines[j],ascii=text.replace(/[^\x20-\x7e]/g,'?').replace(/[\\()]/g,'\\    const content = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;');content+=`\n/Span << /ActualText <${window.InkText.pdfUnicode(text)}> >> BDC 1 0 0 1 40 ${PH-55-j*14} Tm (${ascii}) Tj EMC`;}content+='\nET';}
+    if(p.text){const lines=String(p.text).split('\n');content+='\nBT /F1 10 Tf 3 Tr';for(let j=0;j<lines.length;j++){if(!lines[j])continue;const text=lines[j],ascii=text.replace(/[^\x20-\x7e]/g,'?').replace(/[\\()]/g,'\\$&');content+=`\n/Span << /ActualText <${window.InkText.pdfUnicode(text)}> >> BDC 1 0 0 1 40 ${PH-55-j*14} Tm (${ascii}) Tj EMC`;}content+='\nET';}
     obj(ct, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
     offsets[im] = pos;
     push(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.data.length} >>\nstream\n`);
