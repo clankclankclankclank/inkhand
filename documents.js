@@ -70,6 +70,7 @@ window.openDesk = async function({settings, diagrams, defaults, refresh}) {
       const original = fresh(settings.hTitle || 'My first document');
       add(original);
       current = original.id;
+      menu.value = current;
       await save();
     } else {
       docs.forEach(add);
