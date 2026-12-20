@@ -62,6 +62,7 @@ window.openDesk = async function({settings, diagrams, defaults, refresh}) {
       request.onupgradeneeded = () => request.result.createObjectStore('pages',{keyPath:'id'});
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error("Document storage is blocked by another tab"));
     });
     const all = await transact('readonly', store => store.getAll());
     const active = all.find(doc=>doc.id==='active')?.value;
