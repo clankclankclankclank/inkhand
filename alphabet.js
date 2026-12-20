@@ -63,7 +63,7 @@
     const page=window.FB._i.analyzePage(canvas,true);
     const chars=boxes(page);
     const presets={26:upper,52:upper+lower,62:upper+lower+digits};
-    const labels=order.replace(/\s/g,'') || presets[chars.length];
+    const labels=(order || '').replace(/\s/g,'') || presets[chars.length];
     if (!labels || chars.length!==labels.length || !/^[a-zA-Z0-9]+$/.test(labels))
       throw Error('Found '+chars.length+' separate shapes. '+(labels?'Expected '+labels.length+'. ':'')+
         'Leave clear gaps, remove stray marks or enter the exact letter order.');
