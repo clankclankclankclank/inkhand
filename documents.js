@@ -82,6 +82,7 @@ window.openDesk = async function({settings, diagrams, defaults, refresh}) {
       menu.value = current;
       change(async () => {
         const doc = await transact('readonly', store=>store.get(target));
+        if(!doc) throw Error("Document no longer exists");
         restore(doc);
         await save();
       });
